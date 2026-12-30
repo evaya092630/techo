@@ -54,7 +54,7 @@ h1{margin:0;font-size:1.7rem}header p{margin:2px 0;color:var(--sub);font-size:.9
 body.book .add,body.money .add,body.match .add{display:none}
 .tabs button{padding:6px 0;font-size:.82rem;white-space:nowrap}
 </style>
-<nav class="tabs"><button id="t-home" class="main">🏠 小屋</button><button id="t-book">📖 手帳本</button><button id="t-money">💰 帳本</button><button id="t-match">🎨 搭配</button></nav>
+<nav class="tabs"><button id="t-home" class="main">🏠 小屋</button><button id="t-book">📖 手記</button><button id="t-money">👛 荷包</button><button id="t-match">🎨 搭配</button></nav>
 <div id="home">
 <style>
 .cal{margin:16px 0 0;background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--line);overflow:hidden;perspective:900px}
@@ -415,7 +415,7 @@ function toggle(id){if(chosen.includes(id))chosen=chosen.filter(x=>x!=id);else i
 $("mgrid").onclick=$("side").onclick=e=>{const b=e.target.closest("button");if(b)toggle(b.dataset.id)};
 $("mcats").onclick=e=>{const b=e.target.closest("button");if(b){mcat=b.dataset.c;match()}};
 $("mclear").onclick=()=>{chosen=[];match()};
-function tab(n){const views={home:"home",book:"bookview",money:"moneyview",match:"matchview"};if(!views[n])n="home";for(const k in views){$(views[k]).hidden=k!=n;$("t-"+k).className=k==n?"main":""}document.body.classList.toggle("book",n=="book");document.body.classList.toggle("money",n=="money");document.body.classList.toggle("match",n=="match");if(n=="money")money();if(n=="match")match();const T={home:["🎀 手帳收藏小屋 🎀","✦ ⋆ 叮鈴～把喜歡的東西變進小屋裡 ⋆ ✦"],book:["🌙 魔法手帳本 🪄","✦ 翻開看看施過魔法的每一頁 ✦"],money:["🌙 魔法帳本 🪄","✦ 看看寶物們花了多少魔法金幣 ✦"],match:["🎨 搭配小桌 🎀","把寶物排排站，看看誰跟誰最配"]};[$("h1").textContent,$("hsub").textContent]=T[n];try{localStorage.setItem("techo-tab",n)}catch(e){}}
+function tab(n){const views={home:"home",book:"bookview",money:"moneyview",match:"matchview"};if(!views[n])n="home";for(const k in views){$(views[k]).hidden=k!=n;$("t-"+k).className=k==n?"main":""}document.body.classList.toggle("book",n=="book");document.body.classList.toggle("money",n=="money");document.body.classList.toggle("match",n=="match");if(n=="money")money();if(n=="match")match();const T={home:["🎀 手帳收藏小屋 🎀","✦ ⋆ 叮鈴～把喜歡的東西變進小屋裡 ⋆ ✦"],book:["🌙 魔法手記 🪄","✦ 翻開看看施過魔法的每一頁 ✦"],money:["🌙 魔法荷包 🪄","✦ 看看寶物們花了多少魔法金幣 ✦"],match:["🎨 搭配小桌 🎀","把寶物排排站，看看誰跟誰最配"]};[$("h1").textContent,$("hsub").textContent]=T[n];try{localStorage.setItem("techo-tab",n)}catch(e){}}
 $("t-home").onclick=()=>tab("home");$("t-book").onclick=()=>tab("book");$("t-money").onclick=()=>tab("money");$("t-match").onclick=()=>tab("match");
 addEventListener("pointerdown",e=>{if(!document.body.matches(".book,.money")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let n=0;n<3;n++){const x=document.createElement("span");x.className="spark";x.textContent="✨⭐💫"[n];x.style.left=e.clientX+n*16-24+"px";x.style.top=e.clientY-14-(n%2)*10+"px";document.body.append(x);setTimeout(()=>x.remove(),700)}});
 try{tab(localStorage.getItem("techo-tab"))}catch(e){}
