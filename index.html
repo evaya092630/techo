@@ -11,8 +11,8 @@
 <meta name="claude:search" content="手帳收藏小屋是一個可愛風格的收藏紀錄網頁。可以登記手帳本、紙膠帶、印章、印泥、貼紙等文具，加上照片、顏色、剩餘量與收納位置，也有願望清單、搜尋和靈感抽籤。類似文具庫存管理本。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
-:root{--bg:#fbf2ff;--card:#fff;--ink:#4f3a66;--sub:#8a73a0;--line:#ead5f6;--pink:#f6a9da;--pinkd:#a93f98;--mint:#c4e8ee;--lemon:#ffe9a3;--lav:#dccbfb;--dot:#efdcfa}
-@media(prefers-color-scheme:dark){:root{--bg:#211a33;--card:#2f2647;--ink:#f6ecff;--sub:#bfadd6;--line:#4b3d6b;--pink:#a85593;--pinkd:#ffa8e6;--mint:#2f5661;--lemon:#6d5d2c;--lav:#5a4790;--dot:#44365f}}
+:root{--bg:#fff6f3;--card:#fff;--ink:#5b4350;--sub:#9a7f8c;--line:#f3d6dc;--pink:#f7a8b8;--pinkd:#d9607c;--mint:#bfe6d4;--lemon:#ffe9a8;--lav:#dccdf5;--dot:#f6dfe3}
+@media(prefers-color-scheme:dark){:root{--bg:#2b2229;--card:#382c35;--ink:#f7e9ee;--sub:#c4a9b6;--line:#57424f;--pink:#b9627a;--pinkd:#ff9db2;--mint:#3f6656;--lemon:#77653a;--lav:#5b4c7a;--dot:#392d36}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font-family:Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--bg) radial-gradient(var(--dot) 1.5px,transparent 1.5px) 0 0/22px 22px;line-height:1.6}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -27,10 +27,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 body{touch-action:manipulation}
 input,select,textarea,.f input,.f select,.f textarea,.tools input,.tools select{font-size:16px!important}
 .sheet{overflow-x:hidden}
-header{background:linear-gradient(135deg,var(--card),var(--lav))!important;border-style:solid!important;box-shadow:0 0 0 4px var(--card),0 0 22px var(--pink)}
-header h1{color:var(--pinkd)}
-.rings{background:linear-gradient(90deg,var(--pink),var(--lav))!important;color:var(--ink)!important}
-button.main{box-shadow:0 0 12px var(--pink)}
+body.money{--bg:#fbf2ff;--card:#fff;--ink:#4f3a66;--sub:#8a73a0;--line:#ead5f6;--pink:#f6a9da;--pinkd:#a93f98;--mint:#c4e8ee;--lemon:#ffe9a3;--lav:#dccbfb;--dot:#efdcfa}
+@media(prefers-color-scheme:dark){body.money{--bg:#211a33;--card:#2f2647;--ink:#f6ecff;--sub:#bfadd6;--line:#4b3d6b;--pink:#a85593;--pinkd:#ffa8e6;--mint:#2f5661;--lemon:#6d5d2c;--lav:#5a4790;--dot:#44365f}}
+body.money header{background:linear-gradient(135deg,var(--card),var(--lav));border-style:solid;box-shadow:0 0 0 4px var(--card),0 0 22px var(--pink)}
+body.money header h1{color:var(--pinkd)}
+body.money .tabs button.main{box-shadow:0 0 12px var(--pink)}
 .spark{position:fixed;pointer-events:none;z-index:9;font-size:18px;animation:spark .7s ease-out forwards}
 @keyframes spark{to{transform:translateY(-34px) rotate(90deg) scale(.3);opacity:0}}
 </style>
@@ -46,7 +47,7 @@ h1{margin:0;font-size:1.7rem}header p{margin:2px 0;color:var(--sub);font-size:.9
 .stats button{border-radius:18px;padding:8px 2px;font-size:.8rem}.stats b{display:block;font-size:1.4rem}
 </style>
 <div class="wrap">
-<header><h1>🌙 手帳魔法小屋 🪄</h1><p>✦ ⋆ 叮鈴～把喜歡的寶貝通通變進小屋裡 ⋆ ✦</p></header>
+<header><h1 id="h1">🎀 手帳收藏小屋 🎀</h1><p id="hsub">把喜歡的小東西通通記下來，就不會忘記啦</p></header>
 <div class="note" id="note" role="status">正在打開小屋…</div>
 <style>
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
@@ -138,7 +139,7 @@ button.leaf:last-child{border-radius:0 12px 12px 0;box-shadow:inset 18px 0 20px 
 <p style="text-align:center"><button class="main" id="wadd">📸 貼上新成品</button></p>
 </div>
 </div>
-<button class="main add" id="add">🪄 新增收藏</button>
+<button class="main add" id="add">＋ 新增收藏</button>
 <style>
 .over{position:fixed;inset:0;background:#3d243088;display:grid;place-items:center;padding:12px;z-index:5}
 .sheet{background:var(--card);border-radius:24px;border:3px solid var(--pink);width:min(520px,100%);max-height:92vh;overflow:auto;padding:16px}
@@ -370,9 +371,9 @@ function money(){const own=items.filter(i=>i.own=="own"),all=sum(own),wish=items
  <div class="box"><h2>🌟 品牌花費</h2>${bars(group(own,i=>i.brand||"未填品牌"))}</div>
  <div class="box"><h2>📅 每月花費</h2>${bars(group(own,i=>i.date?i.date.slice(0,7).replace("-"," / "):"未填日期").sort((a,b)=>b[0].localeCompare(a[0])))}</div>
  <div class="box">🌠 願望清單預估：<b>${yuan(sum(wish))}</b><br><small>還有 ${none} 筆收藏沒填花費。本月、今年是依「購入日期」計算。</small></div>`}
-function tab(n){const views={home:"home",book:"bookview",money:"moneyview"};if(!views[n])n="home";for(const k in views){$(views[k]).hidden=k!=n;$("t-"+k).className=k==n?"main":""}document.body.classList.toggle("book",n=="book");document.body.classList.toggle("money",n=="money");if(n=="money")money();try{localStorage.setItem("techo-tab",n)}catch(e){}}
+function tab(n){const views={home:"home",book:"bookview",money:"moneyview"};if(!views[n])n="home";for(const k in views){$(views[k]).hidden=k!=n;$("t-"+k).className=k==n?"main":""}document.body.classList.toggle("book",n=="book");document.body.classList.toggle("money",n=="money");if(n=="money")money();$("h1").textContent=n=="money"?"🌙 魔法帳本 🪄":"🎀 手帳收藏小屋 🎀";$("hsub").textContent=n=="money"?"✦ 看看寶物們花了多少魔法金幣 ✦":"把喜歡的小東西通通記下來，就不會忘記啦";try{localStorage.setItem("techo-tab",n)}catch(e){}}
 $("t-home").onclick=()=>tab("home");$("t-book").onclick=()=>tab("book");$("t-money").onclick=()=>tab("money");
-addEventListener("pointerdown",e=>{if(!e.target.closest("button")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let n=0;n<3;n++){const x=document.createElement("span");x.className="spark";x.textContent="✨⭐💫"[n];x.style.left=e.clientX+n*16-24+"px";x.style.top=e.clientY-14-(n%2)*10+"px";document.body.append(x);setTimeout(()=>x.remove(),700)}});
+addEventListener("pointerdown",e=>{if(!document.body.classList.contains("money")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let n=0;n<3;n++){const x=document.createElement("span");x.className="spark";x.textContent="✨⭐💫"[n];x.style.left=e.clientX+n*16-24+"px";x.style.top=e.clientY-14-(n%2)*10+"px";document.body.append(x);setTimeout(()=>x.remove(),700)}});
 try{tab(localStorage.getItem("techo-tab"))}catch(e){}
 function openWork(w){if(!ready)return;wedit=w;$("wform").reset();$("wtitle").textContent=w?"✏️ 編輯成品":"📸 新增手帳成品";$("wdate").value=w?w.date:today();$("wname").value=w?.name||"";$("wmemo").value=w?.memo||"";$("wimg").hidden=!w;if(w)$("wimg").src=src(w.photo);$("wdel").hidden=!w;$("wdel").textContent="🗑 刪除";$("wdel").dataset.armed="";$("werr").textContent="";$("wsave").disabled=false;$("wover").hidden=false}
 $("wadd").onclick=()=>openWork(null);$("wcancel").onclick=close;
