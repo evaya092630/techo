@@ -52,6 +52,18 @@ h1{margin:0;font-size:1.7rem}header p{margin:2px 0;color:var(--sub);font-size:.9
 <textarea id="dmemo" rows="2" maxlength="300" placeholder="寫一句今天的手帳小記…" aria-label="當日小記" disabled></textarea>
 <div><input type="date" id="dpick" aria-label="跳到指定日期"> <button id="dtoday">回今天</button></div></div>
 </section>
+<style>
+.works{margin-top:18px;background:var(--card);border:2px dashed var(--pink);border-radius:20px;padding:12px}
+.works h2{margin:0 0 8px;font-size:1.1rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wall button{padding:4px;border-radius:12px;min-width:0;font-size:.75rem}
+.wall img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+#pick{display:block;max-width:100%;max-height:320px;margin:6px auto;border-radius:12px;touch-action:none}
+#swatch{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);vertical-align:middle}
+#wimg{max-width:100%;max-height:45vh;display:block;margin:0 auto 8px;border-radius:12px}
+</style>
+<section class="works"><h2>🖼️ 我的手帳成品 <button class="main" id="wadd">📸 上傳成品</button></h2><div class="wall" id="wall"></div>
+<div style="text-align:center"><button id="wmore" hidden></button></div></section>
 <div class="stats" id="stats"></div>
 <style>
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:4px 12px;font-size:.9rem}
@@ -101,7 +113,10 @@ footer{margin-top:26px;display:flex;gap:8px;flex-wrap:wrap;justify-content:cente
 <label>狀態<select id="own"><option value="own">已擁有</option><option value="wish">想要（願望清單）</option></select></label>
 <label class="w" id="newcatl" hidden>新分類名稱<input id="newcat" maxlength="12"></label>
 <label class="w">照片<input type="file" id="photo" accept="image/*"></label>
-<label>品牌<input id="brand" maxlength="60"></label>
+<div class="w"><button type="button" id="dropbtn" hidden>💧 吸管：從照片取色</button>
+<div id="dropbox" hidden><small>用手指點或拖曳照片，就會吸取那個位置的顏色 <span id="swatch"></span></small><canvas id="pick"></canvas></div></div>
+<label class="w">品牌<input id="brand" maxlength="60" autocapitalize="off" autocorrect="off" placeholder="打第一個字母就會提示"></label>
+<div class="w chips" id="bsug"></div>
 <label>主題／風格<input id="theme" maxlength="60" placeholder="花草、貓咪、復古…"></label>
 <label>代表色<input type="color" id="color" value="#f7a8b8"></label>
 <label>數量<input type="number" id="qty" min="0" value="1"></label>
@@ -116,6 +131,17 @@ footer{margin-top:26px;display:flex;gap:8px;flex-wrap:wrap;justify-content:cente
 <label class="w">心得／備註<textarea id="memo" rows="3" maxlength="600" placeholder="適合搭配什麼、紙張會不會透…"></textarea></label>
 </div>
 <div class="act"><button type="button" id="del">🗑 刪除</button><button type="button" id="usebtn">✏️ 今天用了</button><button type="button" id="cancel">取消</button><button class="main" id="save">收進小屋</button></div>
+</form></div>
+<div class="over" id="wover" hidden><form class="sheet" id="wform" autocomplete="off">
+<h2 id="wtitle"></h2><img id="wimg" alt="成品預覽" hidden>
+<div class="f">
+<label class="w">成品照片<input type="file" id="wphoto" accept="image/*"></label>
+<label>日期<input type="date" id="wdate"></label>
+<label>標題<input id="wname" maxlength="40" placeholder="十二月週記"></label>
+<label class="w">心得<textarea id="wmemo" rows="3" maxlength="600"></textarea></label>
+<div class="w" id="werr" role="status" style="color:var(--pinkd)"></div>
+</div>
+<div class="act"><button type="button" id="wdel">🗑 刪除</button><button type="button" id="wcancel">取消</button><button class="main" id="wsave">貼進手帳牆</button></div>
 </form></div>
 <div class="over" id="pop" hidden><div class="sheet" id="popbody" role="dialog" aria-modal="true"></div></div>
 <script>
@@ -140,10 +166,10 @@ function render(){
  const q=$("q").value.trim().toLowerCase(),s=$("sort").value;
  const list=shown().filter(i=>!q||[i.name,i.brand,i.theme,i.place,i.shop,i.memo,i.cat].join(" ").toLowerCase().includes(q))
   .sort((a,b)=>s=="name"?a.name.localeCompare(b.name,"zh-Hant"):s=="color"?hue(a.color)-hue(b.color):s=="old"?(a.used||"").localeCompare(b.used||""):b.at-a.at);
- $("grid").innerHTML=list.map(i=>`<button class="card" data-id="${esc(i.id)}"><div class="pic" style="background:${okColor(i.color)}55">${src(i.photo)?`<img src="${src(i.photo)}" alt="">`:info(i.cat)[0]}</div>${i.own=="wish"?'<span class="badge">想要</span>':low(i)?`<span class="badge">${esc(i.level)}</span>`:""}${i.fav?'<span class="fav">💖</span>':""}<h3>${esc(i.name)}</h3><small>${esc([i.brand,i.theme].filter(Boolean).join("・")||i.cat)}</small><small>×${esc(i.qty)}${i.place?" 📍"+esc(i.place):""}</small></button>`).join("")
+ $("grid").innerHTML=list.map(i=>`<button class="card" data-id="${esc(i.id)}"><div class="pic" style="background:${okColor(i.color)}55">${src(i.photo)?`<img src="${esc(src(i.photo))}" alt="">`:info(i.cat)[0]}</div>${i.own=="wish"?'<span class="badge">想要</span>':low(i)?`<span class="badge">${esc(i.level)}</span>`:""}${i.fav?'<span class="fav">💖</span>':""}<h3>${esc(i.name)}</h3><small>${esc([i.brand,i.theme].filter(Boolean).join("・")||i.cat)}</small><small>×${esc(i.qty)}${i.place?" 📍"+esc(i.place):""}</small></button>`).join("")
   ||`<div class="empty">🐣<br>${!ready?"載入中…":items.length?"這裡沒有符合的東西喔":"小屋還空空的，按右下角「新增收藏」放進第一個寶物吧！"}</div>`;
 }
-let days={},day=today(),followToday=true,timer;
+let works=[],wedit=null,wall=false,days={},day=today(),followToday=true,timer;
 const CN=["","初一","初二","初三","初四","初五","初六","初七","初八","初九","初十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"];
 const parse=k=>new Date(k+"T12:00:00"),fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function lunar(d){try{const p=new Intl.DateTimeFormat("zh-TW-u-ca-chinese",{month:"long",day:"numeric"}).formatToParts(d),g=t=>p.find(x=>x.type==t)?.value,n=CN[parseInt(g("day"),10)];return n?"・農曆"+g("month")+n:""}catch(e){return""}}
@@ -165,8 +191,8 @@ function shown(){return items.filter(i=>(cat=="全部"||i.cat==cat)&&(view=="all
 
 /* storage */
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("techo",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-async function local(){const h=await idb();const d=await new Promise((ok,no)=>{const r=h.transaction("s").objectStore("s").get("d");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});items=d?.items||[];custom=d?.custom||[];days=d?.days||{};$("dmemo").disabled=false;showDay()}
-async function keep(){const h=await idb();await new Promise((ok,no)=>{const t=h.transaction("s","readwrite");t.objectStore("s").put({items,custom,days},"d");t.oncomplete=ok;t.onerror=t.onabort=()=>no(new Error("手機儲存失敗，可能是空間不足"))})}
+async function local(){const h=await idb();const d=await new Promise((ok,no)=>{const r=h.transaction("s").objectStore("s").get("d");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});items=d?.items||[];custom=d?.custom||[];days=d?.days||{};works=d?.works||[];renderWorks();$("dmemo").disabled=false;showDay()}
+async function keep(){const h=await idb();await new Promise((ok,no)=>{const t=h.transaction("s","readwrite");t.objectStore("s").put({items,custom,days,works},"d");t.oncomplete=ok;t.onerror=t.onabort=()=>no(new Error("手機儲存失敗，可能是空間不足"))})}
 async function put(it){
  if(db){const {id,...d}=it;await db.doc(base+"/"+id).set(d)}
  else{const old=items;items=[...items.filter(i=>i.id!=it.id),it];try{await keep()}catch(e){items=old;throw e}render()}
@@ -201,11 +227,12 @@ function open(it){
  catOptions(it?.cat||(cat!="全部"?cat:"紙膠帶"));catChange();
  if(it)FIELDS.forEach(k=>$(k).value=it[k]??"");else{$("own").value=view=="wish"?"wish":"own"}
  $("fav").checked=!!it?.fav;$("ftitle").textContent=it?"✏️ 編輯收藏":"🌷 新增收藏";
+ $("bsug").innerHTML="";$("dropbox").hidden=true;loadPick(src(it?.photo||""));
  $("del").hidden=$("usebtn").hidden=!it;$("dup").textContent="";$("save").disabled=false;$("over").hidden=false;$("name").focus();
 }
-const close=()=>{$("over").hidden=true;$("pop").hidden=true};
+const close=()=>{$("wover").hidden=true;$("over").hidden=true;$("pop").hidden=true};
 function popup(html){$("popbody").innerHTML=html+'<div class="act"><button id="popx">關閉</button></div>';$("pop").hidden=false;$("popx").onclick=()=>$("pop").hidden=true}
-function shrink(file){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>ok({b,url:c.toDataURL("image/jpeg",.7)}),"image/jpeg",.82)};im.onerror=()=>no(new Error("這張照片讀不到，請換 JPG 或 PNG"));im.src=u})}
+function shrink(file,max=700){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>ok({b,url:c.toDataURL("image/jpeg",.7)}),"image/jpeg",.82)};im.onerror=()=>no(new Error("這張照片讀不到，請換 JPG 或 PNG"));im.src=u})}
 $("form").onsubmit=async e=>{
  e.preventDefault();if(!$("name").value.trim())return;
  $("save").disabled=true;
@@ -235,7 +262,7 @@ $("lucky").onclick=()=>{
  const pick=[...new Set(pool.map(i=>i.cat))].map(c=>{const l=pool.filter(i=>i.cat==c);return l[Math.random()*l.length|0]});
  popup("<h2>🎲 今天的手帳搭配</h2>"+pick.map(i=>`<p>${info(i.cat)[0]} <b>${esc(i.name)}</b>　${esc(i.place?"📍"+i.place:"")}</p>`).join(""));
 };
-$("exp").onclick=async()=>{const name="techo-backup-"+today()+".json",file=new File([JSON.stringify({items,custom,days})],name,{type:"application/json"});
+$("exp").onclick=async()=>{const name="techo-backup-"+today()+".json",file=new File([JSON.stringify({items,custom,days,works})],name,{type:"application/json"});
  try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;a.click()}}catch(e){}};
 $("imp").onclick=()=>ready&&$("impf").click();
 $("impf").onchange=async()=>{
@@ -243,12 +270,42 @@ $("impf").onchange=async()=>{
  try{const d=JSON.parse(await f.text());
   for(const r of d.items){if(!r?.name||!/^i[a-z0-9]+$/.test(r.id))continue;const it={id:r.id,at:+r.at||Date.now(),fav:!!r.fav,photo:String(r.photo||"")};FIELDS.forEach(k=>it[k]=String(r[k]??""));await put(it);n++}
   if(d.days){for(const [k,v] of Object.entries(d.days))if(/^\d{4}-\d\d-\d\d$/.test(k))days[k]=String(v);await keep();showDay()}
+  if(Array.isArray(d.works)){for(const w of d.works){if(!/^w[a-z0-9]+$/.test(w?.id)||!/^data:image\//.test(w.photo))continue;works=[...works.filter(x=>x.id!=w.id),{id:w.id,photo:String(w.photo),date:String(w.date||""),name:String(w.name||""),memo:String(w.memo||"")}]}await keep();renderWorks()}
   if(Array.isArray(d.custom)){custom=[...new Set([...custom,...d.custom.map(String)])];if(db)await db.doc(base+"/_settings").set({custom});else await keep()}
   popup(`<p>匯入了 ${n} 筆收藏 🎉</p>`);render();
  }catch(e){popup(`<p>匯入沒有完成（已匯入 ${n} 筆），請確認是這個小屋匯出的備份檔。</p>`)}
  $("impf").value="";
 };
 addEventListener("keydown",e=>{if(e.key=="Escape")close()});
+/* 品牌提示 */
+function brands(){const m=new Map();for(const b of [...items.map(i=>i.brand),"BGM","MIND WAVE"])if(b&&!m.has(b.toLowerCase()))m.set(b.toLowerCase(),b);return [...m.values()].sort((a,b)=>a.localeCompare(b))}
+function suggest(){const q=$("brand").value.trim().toLowerCase();$("bsug").innerHTML=brands().filter(b=>b.toLowerCase().startsWith(q)&&b.toLowerCase()!=q).slice(0,12).map(b=>`<button type="button">${esc(b)}</button>`).join("")}
+$("brand").oninput=$("brand").onfocus=suggest;
+$("bsug").onclick=e=>{const b=e.target.closest("button");if(b){$("brand").value=b.textContent;$("bsug").innerHTML=""}};
+/* 吸管 */
+let pickUrl="";
+function loadPick(u){$("dropbtn").hidden=true;if(!u){$("dropbox").hidden=true;return}const im=new Image();im.onload=()=>{const c=$("pick"),k=Math.min(1,700/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext("2d",{willReadFrequently:true}).drawImage(im,0,0,c.width,c.height);$("dropbtn").hidden=false};im.src=u}
+$("photo").onchange=()=>{const f=$("photo").files[0];if(pickUrl)URL.revokeObjectURL(pickUrl);pickUrl=f?URL.createObjectURL(f):"";loadPick(pickUrl||src(photoId))};
+$("dropbtn").onclick=()=>{$("dropbox").hidden=!$("dropbox").hidden;$("swatch").style.background=$("color").value};
+function sample(e){const c=$("pick"),r=c.getBoundingClientRect(),x=Math.max(0,Math.min(c.width-3,(e.clientX-r.left)*c.width/r.width-1)),y=Math.max(0,Math.min(c.height-3,(e.clientY-r.top)*c.height/r.height-1)),d=c.getContext("2d").getImageData(x,y,3,3).data,v=[0,1,2].map(n=>{let t=0;for(let i=n;i<d.length;i+=4)t+=d[i];return Math.round(t/9).toString(16).padStart(2,"0")});$("color").value="#"+v.join("");$("swatch").style.background=$("color").value}
+$("pick").onpointerdown=e=>{$("pick").setPointerCapture?.(e.pointerId);sample(e)};
+$("pick").onpointermove=e=>{if(e.buttons)sample(e)};
+/* 成品牆 */
+function renderWorks(){const l=[...works].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ $("wall").innerHTML=l.slice(0,wall?l.length:6).map(w=>`<button type="button" data-id="${esc(w.id)}"><img src="${esc(src(w.photo))}" alt="${esc(w.name||"手帳成品")}">${esc(w.date.slice(5).replace("-","/"))} ${esc(w.name)}</button>`).join("")||'<small style="grid-column:1/-1;text-align:center">還沒有成品，拍一張喜歡的頁面貼上來吧 ✨</small>';
+ $("wmore").hidden=l.length<=6;$("wmore").textContent=wall?"收起來":"看全部 "+l.length+" 張"}
+function openWork(w){if(!ready)return;wedit=w;$("wform").reset();$("wtitle").textContent=w?"✏️ 編輯成品":"📸 新增手帳成品";$("wdate").value=w?w.date:day;$("wname").value=w?.name||"";$("wmemo").value=w?.memo||"";$("wimg").hidden=!w;if(w)$("wimg").src=src(w.photo);$("wdel").hidden=!w;$("wdel").textContent="🗑 刪除";$("wdel").dataset.armed="";$("werr").textContent="";$("wsave").disabled=false;$("wover").hidden=false}
+$("wadd").onclick=()=>openWork(null);$("wcancel").onclick=close;$("wmore").onclick=()=>{wall=!wall;renderWorks()};
+$("wall").onclick=e=>{const b=e.target.closest("button");if(b)openWork(works.find(w=>w.id==b.dataset.id))};
+let wurl="";$("wphoto").onchange=()=>{const f=$("wphoto").files[0];if(!f)return;if(wurl)URL.revokeObjectURL(wurl);$("wimg").src=wurl=URL.createObjectURL(f);$("wimg").hidden=false};
+async function saveWorks(next){const old=works;works=next;try{await keep()}catch(e){works=old;throw e}renderWorks()}
+$("wform").onsubmit=async e=>{e.preventDefault();$("wsave").disabled=true;
+ try{const f=$("wphoto").files[0];let photo=wedit?.photo;if(f)photo=(await shrink(f,1400)).url;if(!photo)throw new Error("請先選一張成品照片");
+  const w={id:wedit?.id||"w"+Date.now().toString(36),photo,date:$("wdate").value||today(),name:$("wname").value.trim(),memo:$("wmemo").value.trim()};
+  await saveWorks([...works.filter(x=>x.id!=w.id),w]);close()}
+ catch(err){$("werr").textContent=err.message||"沒有存成功，請再試一次";$("wsave").disabled=false}};
+$("wdel").onclick=async()=>{const b=$("wdel");if(!b.dataset.armed){b.dataset.armed="1";b.textContent="再按一次確定刪除";return}try{await saveWorks(works.filter(x=>x.id!=wedit.id));close()}catch(e){$("werr").textContent="刪除失敗，請再試一次"}};
+renderWorks();
 render();start();
 </script>
 </body>
