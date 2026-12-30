@@ -36,6 +36,14 @@ h1{margin:0;font-size:1.7rem}header p{margin:2px 0;color:var(--sub);font-size:.9
 <header><h1>🎀 手帳收藏小屋 🎀</h1><p>把喜歡的小東西通通記下來，就不會忘記啦</p></header>
 <div class="note" id="note" role="status">正在打開小屋…</div>
 <style>
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+body.book{--bg:#eef3ea;--card:#fffdf4;--ink:#3f4a3c;--sub:#73806c;--line:#d5dfc8;--pink:#a9c49a;--pinkd:#5f7f52;--mint:#e8d3a8;--lemon:#f3e6bf;--lav:#d9e4cd;--dot:#dbe5d3}
+@media(prefers-color-scheme:dark){body.book{--bg:#232a21;--card:#303a2d;--ink:#eef3e6;--sub:#aebaa4;--line:#475242;--pink:#6f8c62;--pinkd:#bcd8ab;--mint:#77653a;--lemon:#5f5634;--lav:#47573f;--dot:#2e372b}}
+body.book .add{display:none}
+</style>
+<nav class="tabs"><button id="t-home" class="main">🏠 收藏小屋</button><button id="t-book">📖 我的手帳本</button></nav>
+<div id="home">
+<style>
 .cal{margin:16px 0 0;background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--line);overflow:hidden;perspective:900px}
 .rings{background:var(--pink);color:#3d2430;display:flex;justify-content:space-between;align-items:center;padding:6px 10px}
 .rings button{background:var(--card);color:var(--ink);border:0;min-width:44px;min-height:36px}
@@ -52,18 +60,6 @@ h1{margin:0;font-size:1.7rem}header p{margin:2px 0;color:var(--sub);font-size:.9
 <textarea id="dmemo" rows="2" maxlength="300" placeholder="寫一句今天的手帳小記…" aria-label="當日小記" disabled></textarea>
 <div><input type="date" id="dpick" aria-label="跳到指定日期"> <button id="dtoday">回今天</button></div></div>
 </section>
-<style>
-.works{margin-top:18px;background:var(--card);border:2px dashed var(--pink);border-radius:20px;padding:12px}
-.works h2{margin:0 0 8px;font-size:1.1rem;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.wall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.wall button{padding:4px;border-radius:12px;min-width:0;font-size:.75rem}
-.wall img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
-#pick{display:block;max-width:100%;max-height:320px;margin:6px auto;border-radius:12px;touch-action:none}
-#swatch{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);vertical-align:middle}
-#wimg{max-width:100%;max-height:45vh;display:block;margin:0 auto 8px;border-radius:12px}
-</style>
-<section class="works"><h2>🖼️ 我的手帳成品 <button class="main" id="wadd">📸 上傳成品</button></h2><div class="wall" id="wall"></div>
-<div style="text-align:center"><button id="wmore" hidden></button></div></section>
 <div class="stats" id="stats"></div>
 <style>
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:4px 12px;font-size:.9rem}
@@ -73,6 +69,7 @@ h1{margin:0;font-size:1.7rem}header p{margin:2px 0;color:var(--sub);font-size:.9
 .tools input{flex:1;min-width:180px}
 </style>
 <div class="chips" id="cats"></div>
+<div class="chips" id="subs" style="margin-top:8px"></div>
 <div class="tools">
 <input id="q" type="search" placeholder="🔍 找名稱、品牌、主題、位置…" aria-label="搜尋">
 <select id="sort" aria-label="排序"><option value="new">最新加入</option><option value="name">名稱</option><option value="color">顏色（彩虹排序）</option><option value="old">最久沒用</option></select>
@@ -93,6 +90,30 @@ footer{margin-top:26px;display:flex;gap:8px;flex-wrap:wrap;justify-content:cente
 <div class="grid" id="grid"></div>
 <footer><button id="exp">💾 匯出備份</button><button id="imp">📂 匯入備份</button><input type="file" id="impf" accept=".json" hidden></footer>
 </div>
+<style>
+#bookview{margin-top:16px}
+.cover{background:#8aa57c;border-radius:18px;padding:8px;box-shadow:0 6px 0 #6d8661;perspective:1400px}
+.spread{display:grid;grid-template-columns:1fr 1fr;position:relative;min-height:380px}
+.leaf{background:var(--card) repeating-linear-gradient(transparent 0 25px,var(--line) 25px 26px);border:0;padding:22px 9px 26px;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;position:relative;overflow-wrap:anywhere}
+button.leaf:first-child{border-radius:12px 0 0 12px;box-shadow:inset -18px 0 20px -18px #0006}
+button.leaf:last-child{border-radius:0 12px 12px 0;box-shadow:inset 18px 0 20px -18px #0006}
+.spread:after{content:"";position:absolute;left:50%;top:14px;bottom:14px;width:14px;margin-left:-7px;background:repeating-linear-gradient(transparent 0 16px,#8d8d8d 16px 22px,transparent 22px 30px);pointer-events:none}
+.photo{position:relative;background:#fff;padding:5px;transform:rotate(-2deg);box-shadow:0 2px 6px #0003;max-width:92%}
+.leaf:last-child .photo{transform:rotate(2deg)}
+.photo:before{content:"";position:absolute;top:-9px;left:30%;width:40%;height:16px;background:var(--mint);opacity:.85}
+.photo img{display:block;width:100%;max-height:220px;object-fit:contain}
+.leaf small{color:var(--sub)}.leaf .memo{font-size:.8rem;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.pno{position:absolute;bottom:4px;font-size:.7rem;color:var(--sub)}
+.spread.next{animation:turnn .45s ease-out;transform-origin:left}.spread.prev{animation:turnp .45s ease-out;transform-origin:right}
+@keyframes turnn{from{transform:rotateY(35deg);opacity:.3}}@keyframes turnp{from{transform:rotateY(-35deg);opacity:.3}}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px}
+</style>
+<div id="bookview" hidden>
+<div class="cover"><div class="spread" id="spread"></div></div>
+<div class="nav"><button id="bprev">◀ 上一頁</button><span id="bpage"></span><button id="bnext">下一頁 ▶</button></div>
+<p style="text-align:center"><button class="main" id="wadd">📸 貼上新成品</button></p>
+</div>
+</div>
 <button class="main add" id="add">＋ 新增收藏</button>
 <style>
 .over{position:fixed;inset:0;background:#3d243088;display:grid;place-items:center;padding:12px;z-index:5}
@@ -112,6 +133,8 @@ footer{margin-top:26px;display:flex;gap:8px;flex-wrap:wrap;justify-content:cente
 <label>分類<select id="cat"></select></label>
 <label>狀態<select id="own"><option value="own">已擁有</option><option value="wish">想要（願望清單）</option></select></label>
 <label class="w" id="newcatl" hidden>新分類名稱<input id="newcat" maxlength="12"></label>
+<label class="w" id="kindlabel">種類<input id="kind" maxlength="20" autocorrect="off" placeholder="點下面選，或自己打新的"></label>
+<div class="w chips" id="ksug"></div>
 <label class="w">照片<input type="file" id="photo" accept="image/*"></label>
 <div class="w"><button type="button" id="dropbtn" hidden>💧 吸管：從照片取色</button>
 <div id="dropbox" hidden><small>用手指點或拖曳照片，就會吸取那個位置的顏色 <span id="swatch"></span></small><canvas id="pick"></canvas></div></div>
@@ -141,12 +164,16 @@ footer{margin-top:26px;display:flex;gap:8px;flex-wrap:wrap;justify-content:cente
 <label class="w">心得<textarea id="wmemo" rows="3" maxlength="600"></textarea></label>
 <div class="w" id="werr" role="status" style="color:var(--pinkd)"></div>
 </div>
-<div class="act"><button type="button" id="wdel">🗑 刪除</button><button type="button" id="wcancel">取消</button><button class="main" id="wsave">貼進手帳牆</button></div>
+<div class="act"><button type="button" id="wdel">🗑 刪除</button><button type="button" id="wcancel">取消</button><button class="main" id="wsave">貼進手帳本</button></div>
 </form></div>
 <div class="over" id="pop" hidden><div class="sheet" id="popbody" role="dialog" aria-modal="true"></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const BASE={ "手帳本":["📔","尺寸／內頁（A6 方格）",["全新未用","使用中","已寫完"]],"紙膠帶":["🎞️","寬度（15mm）"],"印章":["🔖","尺寸／材質"],"印泥":["🎨","油性／水性"],"貼紙":["🌟","尺寸／材質"],"筆":["🖊️","筆尖粗細"],"紙品素材":["💌","尺寸"]};
+const BASE={ "手帳本":["📔","尺寸／內頁（A6 方格）",["全新未用","使用中","已寫完"]],"膠帶":["🎞️","寬度（15mm）"],"印章":["🔖","尺寸"],"印泥":["🎨","尺寸"],"貼紙":["🌟","尺寸"],"筆":["🖊️","筆尖粗細"],"紙品素材":["💌","尺寸"]};
+const KINDS={"膠帶":["紙膠帶","PET膠帶","切膜膠帶"],"印章":["木頭","水晶"],"印泥":["油性","水性"]},KLABEL={"印章":"材質","貼紙":"材質"};
+const norm=i=>i.cat=="紙膠帶"?{...i,cat:"膠帶",kind:i.kind||"紙膠帶"}:i;
+const kindList=c=>[...new Set([...(Object.hasOwn(KINDS,c)?KINDS[c]:[]),...items.filter(i=>i.cat==c).map(i=>i.kind).filter(Boolean)])];
+let sub="";
 const LEVEL=["很多","一半","快用完","用完了"];
 let items=[],custom=[],cat="全部",view="all",editing=null,photoId="",db=null,assets=null,downloads=null,base="",ready=false;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -163,10 +190,12 @@ function render(){
  $("stats").innerHTML=[["all","🏠 全部收藏",own.length],["fav","💖 最愛",items.filter(i=>i.fav).length],["low","🥺 快用完",items.filter(low).length],["wish","🌠 願望清單",items.filter(i=>i.own=="wish").length]]
   .map(([v,t,n])=>`<button data-v="${v}" class="${view==v?"main":""}" aria-pressed="${view==v}"><b>${n}</b>${t}</button>`).join("");
  $("cats").innerHTML=["全部",...catList()].map(c=>`<button data-c="${esc(c)}" aria-pressed="${cat==c}">${c=="全部"?"✨":info(c)[0]} ${esc(c)} ${(c=="全部"?items:items.filter(i=>i.cat==c)).length}</button>`).join("");
+ const ks=cat=="全部"?[]:kindList(cat);if(!ks.includes(sub))sub="";
+ $("subs").innerHTML=ks.length?["",...ks].map(k=>`<button data-k="${esc(k)}" aria-pressed="${sub==k}">${esc(k||"全部種類")} ${shown().filter(i=>!k||i.kind==k).length}</button>`).join(""):"";
  const q=$("q").value.trim().toLowerCase(),s=$("sort").value;
- const list=shown().filter(i=>!q||[i.name,i.brand,i.theme,i.place,i.shop,i.memo,i.cat].join(" ").toLowerCase().includes(q))
+ const list=shown().filter(i=>!sub||i.kind==sub).filter(i=>!q||[i.name,i.kind,i.brand,i.theme,i.place,i.shop,i.memo,i.cat].join(" ").toLowerCase().includes(q))
   .sort((a,b)=>s=="name"?a.name.localeCompare(b.name,"zh-Hant"):s=="color"?hue(a.color)-hue(b.color):s=="old"?(a.used||"").localeCompare(b.used||""):b.at-a.at);
- $("grid").innerHTML=list.map(i=>`<button class="card" data-id="${esc(i.id)}"><div class="pic" style="background:${okColor(i.color)}55">${src(i.photo)?`<img src="${esc(src(i.photo))}" alt="">`:info(i.cat)[0]}</div>${i.own=="wish"?'<span class="badge">想要</span>':low(i)?`<span class="badge">${esc(i.level)}</span>`:""}${i.fav?'<span class="fav">💖</span>':""}<h3>${esc(i.name)}</h3><small>${esc([i.brand,i.theme].filter(Boolean).join("・")||i.cat)}</small><small>×${esc(i.qty)}${i.place?" 📍"+esc(i.place):""}</small></button>`).join("")
+ $("grid").innerHTML=list.map(i=>`<button class="card" data-id="${esc(i.id)}"><div class="pic" style="background:${okColor(i.color)}55">${src(i.photo)?`<img src="${esc(src(i.photo))}" alt="">`:info(i.cat)[0]}</div>${i.own=="wish"?'<span class="badge">想要</span>':low(i)?`<span class="badge">${esc(i.level)}</span>`:""}${i.fav?'<span class="fav">💖</span>':""}<h3>${esc(i.name)}</h3><small>${esc([i.kind,i.brand,i.theme].filter(Boolean).join("・")||i.cat)}</small><small>×${esc(i.qty)}${i.place?" 📍"+esc(i.place):""}</small></button>`).join("")
   ||`<div class="empty">🐣<br>${!ready?"載入中…":items.length?"這裡沒有符合的東西喔":"小屋還空空的，按右下角「新增收藏」放進第一個寶物吧！"}</div>`;
 }
 let works=[],wedit=null,wall=false,days={},day=today(),followToday=true,timer;
@@ -191,7 +220,7 @@ function shown(){return items.filter(i=>(cat=="全部"||i.cat==cat)&&(view=="all
 
 /* storage */
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("techo",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-async function local(){const h=await idb();const d=await new Promise((ok,no)=>{const r=h.transaction("s").objectStore("s").get("d");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});items=d?.items||[];custom=d?.custom||[];days=d?.days||{};works=d?.works||[];renderWorks();$("dmemo").disabled=false;showDay()}
+async function local(){const h=await idb();const d=await new Promise((ok,no)=>{const r=h.transaction("s").objectStore("s").get("d");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});items=(d?.items||[]).map(norm);custom=d?.custom||[];days=d?.days||{};works=d?.works||[];renderWorks();$("dmemo").disabled=false;showDay()}
 async function keep(){const h=await idb();await new Promise((ok,no)=>{const t=h.transaction("s","readwrite");t.objectStore("s").put({items,custom,days,works},"d");t.oncomplete=ok;t.onerror=t.onabort=()=>no(new Error("手機儲存失敗，可能是空間不足"))})}
 async function put(it){
  if(db){const {id,...d}=it;await db.doc(base+"/"+id).set(d)}
@@ -218,14 +247,14 @@ async function start(){
 }
 
 /* form */
-const FIELDS=["name","cat","own","brand","theme","color","qty","spec","level","place","shop","price","date","used","memo"];
+const FIELDS=["name","cat","kind","own","brand","theme","color","qty","spec","level","place","shop","price","date","used","memo"];
 function catOptions(v){$("cat").innerHTML=catList().map(c=>`<option>${esc(c)}</option>`).join("")+'<option value="+">＋ 自訂分類…</option>';$("cat").value=v}
-function catChange(){const c=$("cat").value,x=info(c),old=$("level").value;$("speclabel").firstChild.textContent=x[1];$("level").innerHTML=(x[2]||LEVEL).map(l=>`<option>${l}</option>`).join("");if((x[2]||LEVEL).includes(old))$("level").value=old;$("newcatl").hidden=c!="+"}
+function catChange(){const c=$("cat").value,x=info(c),old=$("level").value;$("speclabel").firstChild.textContent=x[1];$("level").innerHTML=(x[2]||LEVEL).map(l=>`<option>${l}</option>`).join("");if((x[2]||LEVEL).includes(old))$("level").value=old;$("newcatl").hidden=c!="+";$("kindlabel").firstChild.textContent=KLABEL[c]||"種類";kinds()}
 function open(it){
  if(!ready)return;
  editing=it;photoId=it?.photo||"";$("form").reset();
- catOptions(it?.cat||(cat!="全部"?cat:"紙膠帶"));catChange();
- if(it)FIELDS.forEach(k=>$(k).value=it[k]??"");else{$("own").value=view=="wish"?"wish":"own"}
+ catOptions(it?.cat||(cat!="全部"?cat:"膠帶"));catChange();
+ if(it){FIELDS.forEach(k=>$(k).value=it[k]??"");kinds()}else{$("own").value=view=="wish"?"wish":"own"}
  $("fav").checked=!!it?.fav;$("ftitle").textContent=it?"✏️ 編輯收藏":"🌷 新增收藏";
  $("bsug").innerHTML="";$("dropbox").hidden=true;loadPick(src(it?.photo||""));
  $("del").hidden=$("usebtn").hidden=!it;$("dup").textContent="";$("save").disabled=false;$("over").hidden=false;$("name").focus();
@@ -254,6 +283,7 @@ $("del").onclick=async()=>{if(armed!==editing.id){armed=editing.id;$("del").text
 $("usebtn").onclick=()=>{$("used").value=today();$("form").requestSubmit()};
 $("stats").onclick=e=>{const b=e.target.closest("button");if(b){view=b.dataset.v;cat="全部";render()}};
 $("cats").onclick=e=>{const b=e.target.closest("button");if(b){cat=b.dataset.c;view="all";render()}};
+$("subs").onclick=e=>{const b=e.target.closest("button");if(b){sub=b.dataset.k;render()}};
 $("grid").onclick=e=>{const b=e.target.closest(".card");if(b)open(items.find(i=>i.id==b.dataset.id))};
 $("q").oninput=$("sort").onchange=render;
 $("lucky").onclick=()=>{
@@ -268,7 +298,7 @@ $("imp").onclick=()=>ready&&$("impf").click();
 $("impf").onchange=async()=>{
  const f=$("impf").files[0];if(!f)return;let n=0;
  try{const d=JSON.parse(await f.text());
-  for(const r of d.items){if(!r?.name||!/^i[a-z0-9]+$/.test(r.id))continue;const it={id:r.id,at:+r.at||Date.now(),fav:!!r.fav,photo:String(r.photo||"")};FIELDS.forEach(k=>it[k]=String(r[k]??""));await put(it);n++}
+  for(const r of d.items){if(!r?.name||!/^i[a-z0-9]+$/.test(r.id))continue;const it={id:r.id,at:+r.at||Date.now(),fav:!!r.fav,photo:String(r.photo||"")};FIELDS.forEach(k=>it[k]=String(r[k]??""));await put(norm(it));n++}
   if(d.days){for(const [k,v] of Object.entries(d.days))if(/^\d{4}-\d\d-\d\d$/.test(k))days[k]=String(v);await keep();showDay()}
   if(Array.isArray(d.works)){for(const w of d.works){if(!/^w[a-z0-9]+$/.test(w?.id)||!/^data:image\//.test(w.photo))continue;works=[...works.filter(x=>x.id!=w.id),{id:w.id,photo:String(w.photo),date:String(w.date||""),name:String(w.name||""),memo:String(w.memo||"")}]}await keep();renderWorks()}
   if(Array.isArray(d.custom)){custom=[...new Set([...custom,...d.custom.map(String)])];if(db)await db.doc(base+"/_settings").set({custom});else await keep()}
@@ -282,6 +312,10 @@ function brands(){const m=new Map();for(const b of [...items.map(i=>i.brand),"BG
 function suggest(){const q=$("brand").value.trim().toLowerCase();$("bsug").innerHTML=brands().filter(b=>b.toLowerCase().startsWith(q)&&b.toLowerCase()!=q).slice(0,12).map(b=>`<button type="button">${esc(b)}</button>`).join("")}
 $("brand").oninput=$("brand").onfocus=suggest;
 $("bsug").onclick=e=>{const b=e.target.closest("button");if(b){$("brand").value=b.textContent;$("bsug").innerHTML=""}};
+/* 種類／材質提示 */
+function kinds(){const v=$("kind").value.trim(),all=kindList($("cat").value),l=all.includes(v)?all:all.filter(k=>k.toLowerCase().startsWith(v.toLowerCase()));$("ksug").innerHTML=l.map(k=>`<button type="button" aria-pressed="${k==v}">${esc(k)}</button>`).join("")}
+$("kind").oninput=kinds;
+$("ksug").onclick=e=>{const b=e.target.closest("button");if(b){$("kind").value=b.textContent;kinds()}};
 /* 吸管 */
 let pickUrl="";
 function loadPick(u){$("dropbtn").hidden=true;if(!u){$("dropbox").hidden=true;return}const im=new Image();im.onload=()=>{const c=$("pick"),k=Math.min(1,700/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext("2d",{willReadFrequently:true}).drawImage(im,0,0,c.width,c.height);$("dropbtn").hidden=false};im.src=u}
@@ -291,18 +325,28 @@ function sample(e){const c=$("pick"),r=c.getBoundingClientRect(),x=Math.max(0,Ma
 $("pick").onpointerdown=e=>{$("pick").setPointerCapture?.(e.pointerId);sample(e)};
 $("pick").onpointermove=e=>{if(e.buttons)sample(e)};
 /* 成品牆 */
-function renderWorks(){const l=[...works].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
- $("wall").innerHTML=l.slice(0,wall?l.length:6).map(w=>`<button type="button" data-id="${esc(w.id)}"><img src="${esc(src(w.photo))}" alt="${esc(w.name||"手帳成品")}">${esc(w.date.slice(5).replace("-","/"))} ${esc(w.name)}</button>`).join("")||'<small style="grid-column:1/-1;text-align:center">還沒有成品，拍一張喜歡的頁面貼上來吧 ✨</small>';
- $("wmore").hidden=l.length<=6;$("wmore").textContent=wall?"收起來":"看全部 "+l.length+" 張"}
-function openWork(w){if(!ready)return;wedit=w;$("wform").reset();$("wtitle").textContent=w?"✏️ 編輯成品":"📸 新增手帳成品";$("wdate").value=w?w.date:day;$("wname").value=w?.name||"";$("wmemo").value=w?.memo||"";$("wimg").hidden=!w;if(w)$("wimg").src=src(w.photo);$("wdel").hidden=!w;$("wdel").textContent="🗑 刪除";$("wdel").dataset.armed="";$("werr").textContent="";$("wsave").disabled=false;$("wover").hidden=false}
-$("wadd").onclick=()=>openWork(null);$("wcancel").onclick=close;$("wmore").onclick=()=>{wall=!wall;renderWorks()};
-$("wall").onclick=e=>{const b=e.target.closest("button");if(b)openWork(works.find(w=>w.id==b.dataset.id))};
+let spread=-1;
+const sorted=()=>[...works].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+function renderWorks(dir){const l=sorted(),total=Math.max(1,Math.ceil((l.length+1)/2));if(spread<0||spread>=total)spread=total-1;
+ $("spread").innerHTML=[0,1].map(n=>{const k=spread*2+n,w=l[k];return `<button type="button" class="leaf" data-id="${w?esc(w.id):""}">${w?`<small>${esc(w.date.replaceAll("-","/"))}</small><span class="photo"><img src="${esc(src(w.photo))}" alt="手帳成品"></span><b>${esc(w.name)}</b><span class="memo">${esc(w.memo)}</span>`:k==l.length?'<span style="margin-top:110px">＋<br>貼上成品</span>':""}<span class="pno">${k+1}</span></button>`}).join("");
+ $("bpage").textContent=(spread+1)+" / "+total;$("bprev").disabled=spread==0;$("bnext").disabled=spread==total-1;
+ if(dir){const e=$("spread");e.classList.remove("next","prev");void e.offsetWidth;e.classList.add(dir>0?"next":"prev")}}
+function turn(n){const total=Math.ceil((works.length+1)/2)||1,t=Math.max(0,Math.min(total-1,spread+n));if(t!=spread){spread=t;renderWorks(n)}}
+$("bprev").onclick=()=>turn(-1);$("bnext").onclick=()=>turn(1);
+let bx=null,by;$("spread").addEventListener("touchstart",e=>{bx=e.touches[0].clientX;by=e.touches[0].clientY},{passive:true});
+$("spread").addEventListener("touchend",e=>{if(bx==null)return;const x=e.changedTouches[0].clientX-bx,y=e.changedTouches[0].clientY-by;if(Math.abs(x)>50&&Math.abs(x)>Math.abs(y))turn(x<0?1:-1);bx=null});
+function tab(b){document.body.classList.toggle("book",b);$("home").hidden=b;$("bookview").hidden=!b;$("t-book").className=b?"main":"";$("t-home").className=b?"":"main";try{localStorage.setItem("techo-tab",b?"book":"")}catch(e){}}
+$("t-home").onclick=()=>tab(false);$("t-book").onclick=()=>tab(true);
+try{tab(localStorage.getItem("techo-tab")=="book")}catch(e){}
+function openWork(w){if(!ready)return;wedit=w;$("wform").reset();$("wtitle").textContent=w?"✏️ 編輯成品":"📸 新增手帳成品";$("wdate").value=w?w.date:today();$("wname").value=w?.name||"";$("wmemo").value=w?.memo||"";$("wimg").hidden=!w;if(w)$("wimg").src=src(w.photo);$("wdel").hidden=!w;$("wdel").textContent="🗑 刪除";$("wdel").dataset.armed="";$("werr").textContent="";$("wsave").disabled=false;$("wover").hidden=false}
+$("wadd").onclick=()=>openWork(null);$("wcancel").onclick=close;
+$("spread").onclick=e=>{const b=e.target.closest("button");if(!b)return;const w=works.find(x=>x.id==b.dataset.id);if(w)openWork(w);else if(b.textContent.includes("貼上成品"))openWork(null)};
 let wurl="";$("wphoto").onchange=()=>{const f=$("wphoto").files[0];if(!f)return;if(wurl)URL.revokeObjectURL(wurl);$("wimg").src=wurl=URL.createObjectURL(f);$("wimg").hidden=false};
 async function saveWorks(next){const old=works;works=next;try{await keep()}catch(e){works=old;throw e}renderWorks()}
 $("wform").onsubmit=async e=>{e.preventDefault();$("wsave").disabled=true;
  try{const f=$("wphoto").files[0];let photo=wedit?.photo;if(f)photo=(await shrink(f,1400)).url;if(!photo)throw new Error("請先選一張成品照片");
   const w={id:wedit?.id||"w"+Date.now().toString(36),photo,date:$("wdate").value||today(),name:$("wname").value.trim(),memo:$("wmemo").value.trim()};
-  await saveWorks([...works.filter(x=>x.id!=w.id),w]);close()}
+  await saveWorks([...works.filter(x=>x.id!=w.id),w]);spread=Math.floor(sorted().findIndex(x=>x.id==w.id)/2);renderWorks();close()}
  catch(err){$("werr").textContent=err.message||"沒有存成功，請再試一次";$("wsave").disabled=false}};
 $("wdel").onclick=async()=>{const b=$("wdel");if(!b.dataset.armed){b.dataset.armed="1";b.textContent="再按一次確定刪除";return}try{await saveWorks(works.filter(x=>x.id!=wedit.id));close()}catch(e){$("werr").textContent="刪除失敗，請再試一次"}};
 renderWorks();
