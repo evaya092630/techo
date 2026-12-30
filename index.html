@@ -128,7 +128,8 @@ button.leaf:last-child{border-radius:0 12px 12px 0;box-shadow:inset 18px 0 20px 
 .box{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;margin-top:12px}
 .box h2{margin:0 0 6px;font-size:1.05rem}
 .row{display:flex;justify-content:space-between;gap:8px}.bar{height:10px;background:var(--line);border-radius:9px;margin:2px 0 8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--pinkd));border-radius:9px}
-.box details small{display:flex;justify-content:space-between;padding:0 12px;color:var(--sub)}
+.mrow{display:block;width:100%;border:0;background:none;border-radius:12px;padding:4px 0;text-align:left;box-shadow:none}.mrow .bar{display:block;margin:2px 0 4px}.mrow .row span:last-child{white-space:nowrap}
+.li{display:flex;justify-content:space-between;gap:8px;width:100%;margin-top:6px;border-radius:14px;text-align:left}.li span{min-width:0;overflow-wrap:anywhere}.li small{display:block;color:var(--sub)}
 </style>
 <div id="moneyview" hidden></div>
 <style>
@@ -301,7 +302,8 @@ function open(it){
  $("bsug").innerHTML="";$("dropbox").hidden=true;loadPick(src(it?.photo||""));
  $("del").hidden=$("usebtn").hidden=!it;$("dup").textContent="";$("save").disabled=false;$("over").hidden=false;$("name").focus();
 }
-const close=()=>{$("wover").hidden=true;$("over").hidden=true;$("pop").hidden=true};
+let back=null;
+const close=()=>{$("wover").hidden=true;$("over").hidden=true;$("pop").hidden=true;if(back){const b=back;back=null;showList(b)}};
 function popup(html){$("popbody").innerHTML=html+'<div class="act"><button id="popx">關閉</button></div>';$("pop").hidden=false;$("popx").onclick=()=>$("pop").hidden=true}
 function shrink(file,max=700){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>ok({b,url:c.toDataURL("image/jpeg",.7)}),"image/jpeg",.82)};im.onerror=()=>no(new Error("這張照片讀不到，請換 JPG 或 PNG"));im.src=u})}
 $("form").onsubmit=async e=>{
@@ -380,31 +382,21 @@ $("spread").addEventListener("touchend",e=>{if(bx==null)return;const x=e.changed
 const yuan=n=>"$"+Math.round(n).toLocaleString("zh-TW");
 const cost=i=>Math.max(0,parseFloat(i.price)||0),sum=l=>l.reduce((t,i)=>t+cost(i),0);
 function group(l,key){const m=new Map();for(const i of l){const k=key(i);if(!m.has(k))m.set(k,[]);m.get(k).push(i)}return [...m].map(([k,v])=>[k,sum(v),v]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])}
-function money(){const own=items.filter(i=>i.own=="own"),all=sum(own),wish=items.filter(i=>i.own=="wish"),m=today().slice(0,7),y=m.slice(0,4),none=own.filter(i=>i.price===""||i.price==null).length;
- const bars=(l,more)=>l.map(([k,v,list])=>{const head=`<div class="row"><span>${esc(k)}</span><b>${yuan(v)}</b></div><div class="bar"><i style="width:${v/all*100}%"></i></div>`;const sub=more?group(list,i=>i.kind||"未分種類"):[];return sub.length&&!(sub.length==1&&sub[0][0]=="未分種類")?`<details><summary>${head}</summary>${sub.map(([a,b])=>`<small><span>${esc(a)}</span><span>${yuan(b)}</span></small>`).join("")}</details>`:head}).join("")||"<small>填上「花費總額」就會出現囉</small>";
+let lists=[];
+const noPrice=i=>i.price===""||i.price==null,month=i=>i.date?i.date.slice(0,7).replace("-"," / "):"未填日期";
+function money(){const own=items.filter(i=>i.own=="own"),all=sum(own),wish=items.filter(i=>i.own=="wish"),m=today().slice(0,7),y=m.slice(0,4),none=own.filter(noPrice).length;lists=[];
+ const link=(title,f)=>lists.push({title,f})-1;
+ const bars=(l,key)=>l.map(([k,v])=>`<button type="button" class="mrow" data-l="${link(k,i=>i.own=="own"&&key(i)==k)}"><span class="row"><span>${esc(k)}</span><span><b>${yuan(v)}</b> ›</span></span><span class="bar"><i style="width:${v/all*100}%"></i></span></button>`).join("")||"<small>填上「花費總額」就會出現囉</small>";
+ const cat=i=>i.cat,brand=i=>i.brand||"未填品牌";
  $("moneyview").innerHTML=`<div class="total">✨ 目前收藏總花費 ✨<b>${yuan(all)}</b><small>本月 ${yuan(sum(own.filter(i=>(i.date||"").startsWith(m))))}・今年 ${yuan(sum(own.filter(i=>(i.date||"").startsWith(y))))}</small></div>
- <div class="box"><h2>🔮 分類花費（點 ▸ 看種類）</h2>${bars(group(own,i=>i.cat),true)}</div>
- <div class="box"><h2>🌟 品牌花費</h2>${bars(group(own,i=>i.brand||"未填品牌"))}</div>
- <div class="box"><h2>📅 每月花費</h2>${bars(group(own,i=>i.date?i.date.slice(0,7).replace("-"," / "):"未填日期").sort((a,b)=>b[0].localeCompare(a[0])))}</div>
- <div class="box">🌠 願望清單預估：<b>${yuan(sum(wish))}</b><br><small>還有 ${none} 筆收藏沒填花費。本月、今年是依「購入日期」計算。</small></div>`}
-let chosen=[],mcat="全部";
-const pic=i=>`<div class="pic" style="background:${okColor(i.color)}55">${src(i.photo)?`<img src="${esc(src(i.photo))}" alt="">`:info(i.cat)[0]}</div>`;
-function advice(l){if(l.length<2)return "點下面的收藏，選 2～6 樣來並排看看 ✨";
- const unset=l.filter(i=>okColor(i.color).toLowerCase()=="#f7a8b8").length;
- const hs=l.map(i=>hue(i.color)).filter(h=>h<400);let t;
- if(hs.length<2)t="以中性色為主，清爽百搭。";else{const a=[...hs].sort((x,y)=>x-y);const gap=Math.max(...a.map((h,n)=>n?h-a[n-1]:h+360-a[a.length-1]));const spread=360-gap;
-  t=spread<=60?"同色系，看起來很溫柔統一。":spread<=120?"鄰近色，協調又有一點層次。":hs.length==2&&spread>=140?"對比色，很跳很有活力，建議一個當主角、一個當點綴。":"顏色很繽紛，可以挑一個當主色，其他少量使用。"}
- return "🎨 "+t+(unset?"（有 "+unset+" 樣還是預設粉色，用吸管取色後會更準）":"")}
-function match(){chosen=chosen.filter(id=>items.some(i=>i.id==id));const l=chosen.map(id=>items.find(i=>i.id==id));
- $("side").innerHTML=l.map(i=>`<figure>${pic(i)}<div class="dot" style="background:${okColor(i.color)}"></div>${esc(i.name)}<br><button type="button" data-id="${esc(i.id)}" aria-label="移除 ${esc(i.name)}">✕</button></figure>`).join("");
- $("hint").textContent=advice(l);
- const cs=["全部",...new Set(items.map(i=>i.cat))];if(!cs.includes(mcat))mcat="全部";
- $("mcats").innerHTML=cs.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${mcat==c}">${esc(c)}</button>`).join("");
- $("mgrid").innerHTML=items.filter(i=>mcat=="全部"||i.cat==mcat).map(i=>`<button type="button" data-id="${esc(i.id)}" aria-pressed="${chosen.includes(i.id)}">${pic(i)}${i.own=="wish"?"🌠":""}${esc(i.name)}</button>`).join("")||'<small style="grid-column:1/-1">先到「小屋」新增收藏，就能來搭配囉</small>'}
-function toggle(id){if(chosen.includes(id))chosen=chosen.filter(x=>x!=id);else if(chosen.length<6)chosen.push(id);else{$("hint").textContent="最多一次比 6 樣，先移掉一個吧";return}match()}
-$("mgrid").onclick=$("side").onclick=e=>{const b=e.target.closest("button");if(b)toggle(b.dataset.id)};
-$("mcats").onclick=e=>{const b=e.target.closest("button");if(b){mcat=b.dataset.c;match()}};
-$("mclear").onclick=()=>{chosen=[];match()};
+ <div class="box"><h2>🔮 分類花費（點一下看明細）</h2>${bars(group(own,cat),cat)}</div>
+ <div class="box"><h2>🌟 品牌花費</h2>${bars(group(own,brand),brand)}</div>
+ <div class="box"><h2>📅 每月花費</h2>${bars(group(own,month).sort((a,b)=>b[0].localeCompare(a[0])),month)}</div>
+ <div class="box"><button type="button" class="mrow" data-l="${link("🌠 願望清單",i=>i.own=="wish")}">🌠 願望清單預估：<b>${yuan(sum(wish))}</b> ›</button><button type="button" class="mrow" data-l="${link("還沒填花費",i=>i.own=="own"&&noPrice(i))}">✏️ 還有 ${none} 筆收藏沒填花費 ›</button><small>本月、今年是依「購入日期」計算。</small></div>`}
+function showList(l){const list=items.filter(l.f).sort((a,b)=>(a.kind||"").localeCompare(b.kind||""));
+ popup(`<h2>${esc(l.title)}（${list.length} 筆・${yuan(sum(list))}）</h2><small>點一筆就能修改或補資料</small>`+(list.map(i=>`<button type="button" class="li" data-id="${esc(i.id)}"><span>${info(i.cat)[0]} ${esc(i.name)}<small>${esc([i.kind,i.brand||"缺品牌",i.date||"缺日期"].filter(Boolean).join("・"))}</small></span><b>${noPrice(i)?"缺花費":yuan(cost(i))}</b></button>`).join("")||"<p>這裡都補齊囉 ✨</p>"));
+ $("popbody").onclick=e=>{const b=e.target.closest(".li");if(!b)return;const it=items.find(i=>i.id==b.dataset.id);if(!it)return;$("pop").hidden=true;open(it);back=l;$("name").blur()}}
+$("moneyview").onclick=e=>{const b=e.target.closest(".mrow");if(b)showList(lists[b.dataset.l])};
 function tab(n){const views={home:"home",book:"bookview",money:"moneyview",match:"matchview"};if(!views[n])n="home";for(const k in views){$(views[k]).hidden=k!=n;$("t-"+k).className=k==n?"main":""}document.body.classList.toggle("book",n=="book");document.body.classList.toggle("money",n=="money");document.body.classList.toggle("match",n=="match");if(n=="money")money();if(n=="match")match();const T={home:["🎀 手帳收藏小屋 🎀","✦ ⋆ 叮鈴～把喜歡的東西變進小屋裡 ⋆ ✦"],book:["🌙 魔法手帳本 🪄","✦ 翻開看看施過魔法的每一頁 ✦"],money:["🌙 魔法帳本 🪄","✦ 看看寶物們花了多少魔法金幣 ✦"],match:["🎨 搭配小桌 🎀","把寶物排排站，看看誰跟誰最配"]};[$("h1").textContent,$("hsub").textContent]=T[n];try{localStorage.setItem("techo-tab",n)}catch(e){}}
 $("t-home").onclick=()=>tab("home");$("t-book").onclick=()=>tab("book");$("t-money").onclick=()=>tab("money");$("t-match").onclick=()=>tab("match");
 addEventListener("pointerdown",e=>{if(!document.body.matches(".book,.money")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let n=0;n<3;n++){const x=document.createElement("span");x.className="spark";x.textContent="✨⭐💫"[n];x.style.left=e.clientX+n*16-24+"px";x.style.top=e.clientY-14-(n%2)*10+"px";document.body.append(x);setTimeout(()=>x.remove(),700)}});
