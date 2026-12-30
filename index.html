@@ -397,6 +397,24 @@ function showList(l){const list=items.filter(l.f).sort((a,b)=>(a.kind||"").local
  popup(`<h2>${esc(l.title)}（${list.length} 筆・${yuan(sum(list))}）</h2><small>點一筆就能修改或補資料</small>`+(list.map(i=>`<button type="button" class="li" data-id="${esc(i.id)}"><span>${info(i.cat)[0]} ${esc(i.name)}<small>${esc([i.kind,i.brand||"缺品牌",i.date||"缺日期"].filter(Boolean).join("・"))}</small></span><b>${noPrice(i)?"缺花費":yuan(cost(i))}</b></button>`).join("")||"<p>這裡都補齊囉 ✨</p>"));
  $("popbody").onclick=e=>{const b=e.target.closest(".li");if(!b)return;const it=items.find(i=>i.id==b.dataset.id);if(!it)return;$("pop").hidden=true;open(it);back=l;$("name").blur()}}
 $("moneyview").onclick=e=>{const b=e.target.closest(".mrow");if(b)showList(lists[b.dataset.l])};
+let chosen=[],mcat="全部";
+const pic=i=>`<div class="pic" style="background:${okColor(i.color)}55">${src(i.photo)?`<img src="${esc(src(i.photo))}" alt="">`:info(i.cat)[0]}</div>`;
+function advice(l){if(l.length<2)return "點下面的收藏，選 2～6 樣來並排看看 ✨";
+ const unset=l.filter(i=>okColor(i.color).toLowerCase()=="#f7a8b8").length;
+ const hs=l.map(i=>hue(i.color)).filter(h=>h<400);let t;
+ if(hs.length<2)t="以中性色為主，清爽百搭。";else{const a=[...hs].sort((x,y)=>x-y);const gap=Math.max(...a.map((h,n)=>n?h-a[n-1]:h+360-a[a.length-1]));const spread=360-gap;
+  t=spread<=60?"同色系，看起來很溫柔統一。":spread<=120?"鄰近色，協調又有一點層次。":hs.length==2&&spread>=140?"對比色，很跳很有活力，建議一個當主角、一個當點綴。":"顏色很繽紛，可以挑一個當主色，其他少量使用。"}
+ return "🎨 "+t+(unset?"（有 "+unset+" 樣還是預設粉色，用吸管取色後會更準）":"")}
+function match(){chosen=chosen.filter(id=>items.some(i=>i.id==id));const l=chosen.map(id=>items.find(i=>i.id==id));
+ $("side").innerHTML=l.map(i=>`<figure>${pic(i)}<div class="dot" style="background:${okColor(i.color)}"></div>${esc(i.name)}<br><button type="button" data-id="${esc(i.id)}" aria-label="移除 ${esc(i.name)}">✕</button></figure>`).join("");
+ $("hint").textContent=advice(l);
+ const cs=["全部",...new Set(items.map(i=>i.cat))];if(!cs.includes(mcat))mcat="全部";
+ $("mcats").innerHTML=cs.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${mcat==c}">${esc(c)}</button>`).join("");
+ $("mgrid").innerHTML=items.filter(i=>mcat=="全部"||i.cat==mcat).map(i=>`<button type="button" data-id="${esc(i.id)}" aria-pressed="${chosen.includes(i.id)}">${pic(i)}${i.own=="wish"?"🌠":""}${esc(i.name)}</button>`).join("")||'<small style="grid-column:1/-1">先到「小屋」新增收藏，就能來搭配囉</small>'}
+function toggle(id){if(chosen.includes(id))chosen=chosen.filter(x=>x!=id);else if(chosen.length<6)chosen.push(id);else{$("hint").textContent="最多一次比 6 樣，先移掉一個吧";return}match()}
+$("mgrid").onclick=$("side").onclick=e=>{const b=e.target.closest("button");if(b)toggle(b.dataset.id)};
+$("mcats").onclick=e=>{const b=e.target.closest("button");if(b){mcat=b.dataset.c;match()}};
+$("mclear").onclick=()=>{chosen=[];match()};
 function tab(n){const views={home:"home",book:"bookview",money:"moneyview",match:"matchview"};if(!views[n])n="home";for(const k in views){$(views[k]).hidden=k!=n;$("t-"+k).className=k==n?"main":""}document.body.classList.toggle("book",n=="book");document.body.classList.toggle("money",n=="money");document.body.classList.toggle("match",n=="match");if(n=="money")money();if(n=="match")match();const T={home:["🎀 手帳收藏小屋 🎀","✦ ⋆ 叮鈴～把喜歡的東西變進小屋裡 ⋆ ✦"],book:["🌙 魔法手帳本 🪄","✦ 翻開看看施過魔法的每一頁 ✦"],money:["🌙 魔法帳本 🪄","✦ 看看寶物們花了多少魔法金幣 ✦"],match:["🎨 搭配小桌 🎀","把寶物排排站，看看誰跟誰最配"]};[$("h1").textContent,$("hsub").textContent]=T[n];try{localStorage.setItem("techo-tab",n)}catch(e){}}
 $("t-home").onclick=()=>tab("home");$("t-book").onclick=()=>tab("book");$("t-money").onclick=()=>tab("money");$("t-match").onclick=()=>tab("match");
 addEventListener("pointerdown",e=>{if(!document.body.matches(".book,.money")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let n=0;n<3;n++){const x=document.createElement("span");x.className="spark";x.textContent="✨⭐💫"[n];x.style.left=e.clientX+n*16-24+"px";x.style.top=e.clientY-14-(n%2)*10+"px";document.body.append(x);setTimeout(()=>x.remove(),700)}});
