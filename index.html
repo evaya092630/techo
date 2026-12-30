@@ -11,8 +11,8 @@
 <meta name="claude:search" content="手帳收藏小屋是一個可愛風格的收藏紀錄網頁。可以登記手帳本、紙膠帶、印章、印泥、貼紙等文具，加上照片、顏色、剩餘量與收納位置，也有願望清單、搜尋和靈感抽籤。類似文具庫存管理本。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
-:root{--bg:#fff6f3;--card:#fff;--ink:#5b4350;--sub:#9a7f8c;--line:#f3d6dc;--pink:#f7a8b8;--pinkd:#d9607c;--mint:#bfe6d4;--lemon:#ffe9a8;--lav:#dccdf5;--dot:#f6dfe3}
-@media(prefers-color-scheme:dark){:root{--bg:#2b2229;--card:#382c35;--ink:#f7e9ee;--sub:#c4a9b6;--line:#57424f;--pink:#b9627a;--pinkd:#ff9db2;--mint:#3f6656;--lemon:#77653a;--lav:#5b4c7a;--dot:#392d36}}
+:root{--bg:#fbf2ff;--card:#fff;--ink:#4f3a66;--sub:#8a73a0;--line:#ead5f6;--pink:#f6a9da;--pinkd:#a93f98;--mint:#c4e8ee;--lemon:#ffe9a3;--lav:#dccbfb;--dot:#efdcfa}
+@media(prefers-color-scheme:dark){:root{--bg:#211a33;--card:#2f2647;--ink:#f6ecff;--sub:#bfadd6;--line:#4b3d6b;--pink:#a85593;--pinkd:#ffa8e6;--mint:#2f5661;--lemon:#6d5d2c;--lav:#5a4790;--dot:#44365f}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font-family:Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--bg) radial-gradient(var(--dot) 1.5px,transparent 1.5px) 0 0/22px 22px;line-height:1.6}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -20,6 +20,19 @@ button{cursor:pointer;border:2px solid var(--line);background:var(--card);border
 button.main{background:var(--pink);border-color:var(--pink);color:#3d2430}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pinkd);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#wimg,#pick{display:block;max-width:100%;height:auto;margin:6px auto;border-radius:12px}
+#wimg{width:auto;max-height:45vh;object-fit:contain}
+#pick{max-height:320px;touch-action:none}
+#swatch{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);vertical-align:middle}
+body{touch-action:manipulation}
+input,select,textarea,.f input,.f select,.f textarea,.tools input,.tools select{font-size:16px!important}
+.sheet{overflow-x:hidden}
+header{background:linear-gradient(135deg,var(--card),var(--lav))!important;border-style:solid!important;box-shadow:0 0 0 4px var(--card),0 0 22px var(--pink)}
+header h1{color:var(--pinkd)}
+.rings{background:linear-gradient(90deg,var(--pink),var(--lav))!important;color:var(--ink)!important}
+button.main{box-shadow:0 0 12px var(--pink)}
+.spark{position:fixed;pointer-events:none;z-index:9;font-size:18px;animation:spark .7s ease-out forwards}
+@keyframes spark{to{transform:translateY(-34px) rotate(90deg) scale(.3);opacity:0}}
 </style>
 </head>
 <body>
@@ -33,15 +46,16 @@ h1{margin:0;font-size:1.7rem}header p{margin:2px 0;color:var(--sub);font-size:.9
 .stats button{border-radius:18px;padding:8px 2px;font-size:.8rem}.stats b{display:block;font-size:1.4rem}
 </style>
 <div class="wrap">
-<header><h1>🎀 手帳收藏小屋 🎀</h1><p>把喜歡的小東西通通記下來，就不會忘記啦</p></header>
+<header><h1>🌙 手帳魔法小屋 🪄</h1><p>✦ ⋆ 叮鈴～把喜歡的寶貝通通變進小屋裡 ⋆ ✦</p></header>
 <div class="note" id="note" role="status">正在打開小屋…</div>
 <style>
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 body.book{--bg:#eef3ea;--card:#fffdf4;--ink:#3f4a3c;--sub:#73806c;--line:#d5dfc8;--pink:#a9c49a;--pinkd:#5f7f52;--mint:#e8d3a8;--lemon:#f3e6bf;--lav:#d9e4cd;--dot:#dbe5d3}
 @media(prefers-color-scheme:dark){body.book{--bg:#232a21;--card:#303a2d;--ink:#eef3e6;--sub:#aebaa4;--line:#475242;--pink:#6f8c62;--pinkd:#bcd8ab;--mint:#77653a;--lemon:#5f5634;--lav:#47573f;--dot:#2e372b}}
-body.book .add{display:none}
+body.book .add,body.money .add{display:none}
+.tabs button{padding:6px 2px;font-size:.88rem}
 </style>
-<nav class="tabs"><button id="t-home" class="main">🏠 收藏小屋</button><button id="t-book">📖 我的手帳本</button></nav>
+<nav class="tabs"><button id="t-home" class="main">🏠 收藏小屋</button><button id="t-book">📖 手帳本</button><button id="t-money">💰 魔法帳本</button></nav>
 <div id="home">
 <style>
 .cal{margin:16px 0 0;background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--line);overflow:hidden;perspective:900px}
@@ -108,13 +122,23 @@ button.leaf:last-child{border-radius:0 12px 12px 0;box-shadow:inset 18px 0 20px 
 @keyframes turnn{from{transform:rotateY(35deg);opacity:.3}}@keyframes turnp{from{transform:rotateY(-35deg);opacity:.3}}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px}
 </style>
+<style>
+#moneyview{margin-top:16px}
+.total{text-align:center;background:linear-gradient(135deg,var(--lemon),var(--pink));border-radius:24px;padding:16px;color:var(--ink)}
+.total b{display:block;font-size:2.4rem;overflow-wrap:anywhere}
+.box{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;margin-top:12px}
+.box h2{margin:0 0 6px;font-size:1.05rem}
+.row{display:flex;justify-content:space-between;gap:8px}.bar{height:10px;background:var(--line);border-radius:9px;margin:2px 0 8px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--pinkd));border-radius:9px}
+.box details small{display:flex;justify-content:space-between;padding:0 12px;color:var(--sub)}
+</style>
+<div id="moneyview" hidden></div>
 <div id="bookview" hidden>
 <div class="cover"><div class="spread" id="spread"></div></div>
 <div class="nav"><button id="bprev">◀ 上一頁</button><span id="bpage"></span><button id="bnext">下一頁 ▶</button></div>
 <p style="text-align:center"><button class="main" id="wadd">📸 貼上新成品</button></p>
 </div>
 </div>
-<button class="main add" id="add">＋ 新增收藏</button>
+<button class="main add" id="add">🪄 新增收藏</button>
 <style>
 .over{position:fixed;inset:0;background:#3d243088;display:grid;place-items:center;padding:12px;z-index:5}
 .sheet{background:var(--card);border-radius:24px;border:3px solid var(--pink);width:min(520px,100%);max-height:92vh;overflow:auto;padding:16px}
@@ -147,7 +171,7 @@ button.leaf:last-child{border-radius:0 12px 12px 0;box-shadow:inset 18px 0 20px 
 <label>剩餘量／進度<select id="level"></select></label>
 <label>收納位置<input id="place" maxlength="60" placeholder="抽屜第二層"></label>
 <label>購入店家<input id="shop" maxlength="60"></label>
-<label>價格（元）<input type="number" id="price" min="0" step="any"></label>
+<label>花費總額（元）<input type="number" id="price" min="0" step="any"></label>
 <label>購入日期<input type="date" id="date"></label>
 <label>上次使用<input type="date" id="used"></label>
 <label><br><input type="checkbox" id="fav"> 💖 我的最愛</label>
@@ -186,6 +210,7 @@ const hue=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(okColor(h).substr(i,2),16)/2
 const low=i=>i.own=="own"&&(i.level=="快用完"||i.level=="用完了");
 
 function render(){
+ if(document.body.classList.contains("money"))money();
  const own=items.filter(i=>i.own=="own");
  $("stats").innerHTML=[["all","🏠 全部收藏",own.length],["fav","💖 最愛",items.filter(i=>i.fav).length],["low","🥺 快用完",items.filter(low).length],["wish","🌠 願望清單",items.filter(i=>i.own=="wish").length]]
   .map(([v,t,n])=>`<button data-v="${v}" class="${view==v?"main":""}" aria-pressed="${view==v}"><b>${n}</b>${t}</button>`).join("");
@@ -335,9 +360,20 @@ function turn(n){const total=Math.ceil((works.length+1)/2)||1,t=Math.max(0,Math.
 $("bprev").onclick=()=>turn(-1);$("bnext").onclick=()=>turn(1);
 let bx=null,by;$("spread").addEventListener("touchstart",e=>{bx=e.touches[0].clientX;by=e.touches[0].clientY},{passive:true});
 $("spread").addEventListener("touchend",e=>{if(bx==null)return;const x=e.changedTouches[0].clientX-bx,y=e.changedTouches[0].clientY-by;if(Math.abs(x)>50&&Math.abs(x)>Math.abs(y))turn(x<0?1:-1);bx=null});
-function tab(b){document.body.classList.toggle("book",b);$("home").hidden=b;$("bookview").hidden=!b;$("t-book").className=b?"main":"";$("t-home").className=b?"":"main";try{localStorage.setItem("techo-tab",b?"book":"")}catch(e){}}
-$("t-home").onclick=()=>tab(false);$("t-book").onclick=()=>tab(true);
-try{tab(localStorage.getItem("techo-tab")=="book")}catch(e){}
+const yuan=n=>"$"+Math.round(n).toLocaleString("zh-TW");
+const cost=i=>Math.max(0,parseFloat(i.price)||0),sum=l=>l.reduce((t,i)=>t+cost(i),0);
+function group(l,key){const m=new Map();for(const i of l){const k=key(i);if(!m.has(k))m.set(k,[]);m.get(k).push(i)}return [...m].map(([k,v])=>[k,sum(v),v]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])}
+function money(){const own=items.filter(i=>i.own=="own"),all=sum(own),wish=items.filter(i=>i.own=="wish"),m=today().slice(0,7),y=m.slice(0,4),none=own.filter(i=>i.price===""||i.price==null).length;
+ const bars=(l,more)=>l.map(([k,v,list])=>{const head=`<div class="row"><span>${esc(k)}</span><b>${yuan(v)}</b></div><div class="bar"><i style="width:${v/all*100}%"></i></div>`;const sub=more?group(list,i=>i.kind||"未分種類"):[];return sub.length&&!(sub.length==1&&sub[0][0]=="未分種類")?`<details><summary>${head}</summary>${sub.map(([a,b])=>`<small><span>${esc(a)}</span><span>${yuan(b)}</span></small>`).join("")}</details>`:head}).join("")||"<small>填上「花費總額」就會出現囉</small>";
+ $("moneyview").innerHTML=`<div class="total">✨ 目前收藏總花費 ✨<b>${yuan(all)}</b><small>本月 ${yuan(sum(own.filter(i=>(i.date||"").startsWith(m))))}・今年 ${yuan(sum(own.filter(i=>(i.date||"").startsWith(y))))}</small></div>
+ <div class="box"><h2>🔮 分類花費（點 ▸ 看種類）</h2>${bars(group(own,i=>i.cat),true)}</div>
+ <div class="box"><h2>🌟 品牌花費</h2>${bars(group(own,i=>i.brand||"未填品牌"))}</div>
+ <div class="box"><h2>📅 每月花費</h2>${bars(group(own,i=>i.date?i.date.slice(0,7).replace("-"," / "):"未填日期").sort((a,b)=>b[0].localeCompare(a[0])))}</div>
+ <div class="box">🌠 願望清單預估：<b>${yuan(sum(wish))}</b><br><small>還有 ${none} 筆收藏沒填花費。本月、今年是依「購入日期」計算。</small></div>`}
+function tab(n){const views={home:"home",book:"bookview",money:"moneyview"};if(!views[n])n="home";for(const k in views){$(views[k]).hidden=k!=n;$("t-"+k).className=k==n?"main":""}document.body.classList.toggle("book",n=="book");document.body.classList.toggle("money",n=="money");if(n=="money")money();try{localStorage.setItem("techo-tab",n)}catch(e){}}
+$("t-home").onclick=()=>tab("home");$("t-book").onclick=()=>tab("book");$("t-money").onclick=()=>tab("money");
+addEventListener("pointerdown",e=>{if(!e.target.closest("button")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let n=0;n<3;n++){const x=document.createElement("span");x.className="spark";x.textContent="✨⭐💫"[n];x.style.left=e.clientX+n*16-24+"px";x.style.top=e.clientY-14-(n%2)*10+"px";document.body.append(x);setTimeout(()=>x.remove(),700)}});
+try{tab(localStorage.getItem("techo-tab"))}catch(e){}
 function openWork(w){if(!ready)return;wedit=w;$("wform").reset();$("wtitle").textContent=w?"✏️ 編輯成品":"📸 新增手帳成品";$("wdate").value=w?w.date:today();$("wname").value=w?.name||"";$("wmemo").value=w?.memo||"";$("wimg").hidden=!w;if(w)$("wimg").src=src(w.photo);$("wdel").hidden=!w;$("wdel").textContent="🗑 刪除";$("wdel").dataset.armed="";$("werr").textContent="";$("wsave").disabled=false;$("wover").hidden=false}
 $("wadd").onclick=()=>openWork(null);$("wcancel").onclick=close;
 $("spread").onclick=e=>{const b=e.target.closest("button");if(!b)return;const w=works.find(x=>x.id==b.dataset.id);if(w)openWork(w);else if(b.textContent.includes("貼上成品"))openWork(null)};
