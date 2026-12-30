@@ -27,11 +27,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 body{touch-action:manipulation}
 input,select,textarea,.f input,.f select,.f textarea,.tools input,.tools select{font-size:16px!important}
 .sheet{overflow-x:hidden}
-body.money{--bg:#fbf2ff;--card:#fff;--ink:#4f3a66;--sub:#8a73a0;--line:#ead5f6;--pink:#f6a9da;--pinkd:#a93f98;--mint:#c4e8ee;--lemon:#ffe9a3;--lav:#dccbfb;--dot:#efdcfa}
-@media(prefers-color-scheme:dark){body.money{--bg:#211a33;--card:#2f2647;--ink:#f6ecff;--sub:#bfadd6;--line:#4b3d6b;--pink:#a85593;--pinkd:#ffa8e6;--mint:#2f5661;--lemon:#6d5d2c;--lav:#5a4790;--dot:#44365f}}
-body.money header{background:linear-gradient(135deg,var(--card),var(--lav));border-style:solid;box-shadow:0 0 0 4px var(--card),0 0 22px var(--pink)}
-body.money header h1{color:var(--pinkd)}
-body.money .tabs button.main{box-shadow:0 0 12px var(--pink)}
+body.book,body.money{--bg:#fbf2ff;--card:#fff;--ink:#4f3a66;--sub:#8a73a0;--line:#ead5f6;--pink:#f6a9da;--pinkd:#a93f98;--mint:#c4e8ee;--lemon:#ffe9a3;--lav:#dccbfb;--dot:#efdcfa}
+@media(prefers-color-scheme:dark){body.book,body.money{--bg:#211a33;--card:#2f2647;--ink:#f6ecff;--sub:#bfadd6;--line:#4b3d6b;--pink:#a85593;--pinkd:#ffa8e6;--mint:#2f5661;--lemon:#6d5d2c;--lav:#5a4790;--dot:#44365f}}
+body.book header,body.money header{background:linear-gradient(135deg,var(--card),var(--lav));border-style:solid;box-shadow:0 0 0 4px var(--card),0 0 22px var(--pink)}
+body.book header h1,body.money header h1{color:var(--pinkd)}
+body.book .tabs button.main,body.money .tabs button.main{box-shadow:0 0 12px var(--pink)}
 .spark{position:fixed;pointer-events:none;z-index:9;font-size:18px;animation:spark .7s ease-out forwards}
 @keyframes spark{to{transform:translateY(-34px) rotate(90deg) scale(.3);opacity:0}}
 </style>
@@ -47,16 +47,14 @@ h1{margin:0;font-size:1.7rem}header p{margin:2px 0;color:var(--sub);font-size:.9
 .stats button{border-radius:18px;padding:8px 2px;font-size:.8rem}.stats b{display:block;font-size:1.4rem}
 </style>
 <div class="wrap">
-<header><h1 id="h1">🎀 手帳收藏小屋 🎀</h1><p id="hsub">把喜歡的小東西通通記下來，就不會忘記啦</p></header>
+<header><h1 id="h1">🎀 手帳收藏小屋 🎀</h1><p id="hsub">叮鈴～把喜歡的東西變進小屋裡</p></header>
 <div class="note" id="note" role="status">正在打開小屋…</div>
 <style>
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-body.book{--bg:#eef3ea;--card:#fffdf4;--ink:#3f4a3c;--sub:#73806c;--line:#d5dfc8;--pink:#a9c49a;--pinkd:#5f7f52;--mint:#e8d3a8;--lemon:#f3e6bf;--lav:#d9e4cd;--dot:#dbe5d3}
-@media(prefers-color-scheme:dark){body.book{--bg:#232a21;--card:#303a2d;--ink:#eef3e6;--sub:#aebaa4;--line:#475242;--pink:#6f8c62;--pinkd:#bcd8ab;--mint:#77653a;--lemon:#5f5634;--lav:#47573f;--dot:#2e372b}}
-body.book .add,body.money .add{display:none}
-.tabs button{padding:6px 2px;font-size:.88rem}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+body.book .add,body.money .add,body.match .add{display:none}
+.tabs button{padding:6px 0;font-size:.82rem;white-space:nowrap}
 </style>
-<nav class="tabs"><button id="t-home" class="main">🏠 收藏小屋</button><button id="t-book">📖 手帳本</button><button id="t-money">💰 魔法帳本</button></nav>
+<nav class="tabs"><button id="t-home" class="main">🏠 小屋</button><button id="t-book">📖 手帳本</button><button id="t-money">💰 帳本</button><button id="t-match">🎨 搭配</button></nav>
 <div id="home">
 <style>
 .cal{margin:16px 0 0;background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--line);overflow:hidden;perspective:900px}
@@ -107,7 +105,7 @@ footer{margin-top:26px;display:flex;gap:8px;flex-wrap:wrap;justify-content:cente
 </div>
 <style>
 #bookview{margin-top:16px}
-.cover{background:#8aa57c;border-radius:18px;padding:8px;box-shadow:0 6px 0 #6d8661;perspective:1400px}
+.cover{background:linear-gradient(135deg,#b48ee0,#e99acb);border-radius:18px;padding:8px;box-shadow:0 6px 0 #8a6bb8,0 0 22px var(--pink);perspective:1400px}
 .spread{display:grid;grid-template-columns:1fr 1fr;position:relative;min-height:380px}
 .leaf{background:var(--card) repeating-linear-gradient(transparent 0 25px,var(--line) 25px 26px);border:0;padding:22px 9px 26px;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;position:relative;overflow-wrap:anywhere}
 button.leaf:first-child{border-radius:12px 0 0 12px;box-shadow:inset -18px 0 20px -18px #0006}
@@ -133,6 +131,23 @@ button.leaf:last-child{border-radius:0 12px 12px 0;box-shadow:inset 18px 0 20px 
 .box details small{display:flex;justify-content:space-between;padding:0 12px;color:var(--sub)}
 </style>
 <div id="moneyview" hidden></div>
+<style>
+#matchview{margin-top:16px}
+.tray{position:sticky;top:0;z-index:2;background:var(--card);border:2px dashed var(--pink);border-radius:20px;padding:10px}
+.side{display:flex;gap:0;overflow-x:auto;min-height:120px;align-items:flex-start}
+.side figure{margin:0;flex:1 0 33%;max-width:50%;min-width:0;text-align:center;font-size:.75rem;overflow-wrap:anywhere}
+.side .pic{border-radius:0}.side .dot{height:18px}
+.side button{padding:0 10px;font-size:.75rem;margin-top:3px}
+#hint{margin:8px 0 0;font-size:.9rem}
+.pickgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.pickgrid button{padding:3px;border-radius:12px;min-width:0;font-size:.7rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pickgrid button[aria-pressed=true]{border-color:var(--pinkd);background:var(--lav)}
+</style>
+<div id="matchview" hidden>
+<div class="tray"><div class="side" id="side"></div><p id="hint" role="status"></p><div style="text-align:right"><button id="mclear">清空重選</button></div></div>
+<div class="chips" id="mcats" style="margin-top:12px"></div>
+<div class="pickgrid" id="mgrid"></div>
+</div>
 <div id="bookview" hidden>
 <div class="cover"><div class="spread" id="spread"></div></div>
 <div class="nav"><button id="bprev">◀ 上一頁</button><span id="bpage"></span><button id="bnext">下一頁 ▶</button></div>
@@ -212,6 +227,7 @@ const low=i=>i.own=="own"&&(i.level=="快用完"||i.level=="用完了");
 
 function render(){
  if(document.body.classList.contains("money"))money();
+ if(document.body.classList.contains("match"))match();
  const own=items.filter(i=>i.own=="own");
  $("stats").innerHTML=[["all","🏠 全部收藏",own.length],["fav","💖 最愛",items.filter(i=>i.fav).length],["low","🥺 快用完",items.filter(low).length],["wish","🌠 願望清單",items.filter(i=>i.own=="wish").length]]
   .map(([v,t,n])=>`<button data-v="${v}" class="${view==v?"main":""}" aria-pressed="${view==v}"><b>${n}</b>${t}</button>`).join("");
@@ -371,9 +387,27 @@ function money(){const own=items.filter(i=>i.own=="own"),all=sum(own),wish=items
  <div class="box"><h2>🌟 品牌花費</h2>${bars(group(own,i=>i.brand||"未填品牌"))}</div>
  <div class="box"><h2>📅 每月花費</h2>${bars(group(own,i=>i.date?i.date.slice(0,7).replace("-"," / "):"未填日期").sort((a,b)=>b[0].localeCompare(a[0])))}</div>
  <div class="box">🌠 願望清單預估：<b>${yuan(sum(wish))}</b><br><small>還有 ${none} 筆收藏沒填花費。本月、今年是依「購入日期」計算。</small></div>`}
-function tab(n){const views={home:"home",book:"bookview",money:"moneyview"};if(!views[n])n="home";for(const k in views){$(views[k]).hidden=k!=n;$("t-"+k).className=k==n?"main":""}document.body.classList.toggle("book",n=="book");document.body.classList.toggle("money",n=="money");if(n=="money")money();$("h1").textContent=n=="money"?"🌙 魔法帳本 🪄":"🎀 手帳收藏小屋 🎀";$("hsub").textContent=n=="money"?"✦ 看看寶物們花了多少魔法金幣 ✦":"把喜歡的小東西通通記下來，就不會忘記啦";try{localStorage.setItem("techo-tab",n)}catch(e){}}
-$("t-home").onclick=()=>tab("home");$("t-book").onclick=()=>tab("book");$("t-money").onclick=()=>tab("money");
-addEventListener("pointerdown",e=>{if(!document.body.classList.contains("money")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let n=0;n<3;n++){const x=document.createElement("span");x.className="spark";x.textContent="✨⭐💫"[n];x.style.left=e.clientX+n*16-24+"px";x.style.top=e.clientY-14-(n%2)*10+"px";document.body.append(x);setTimeout(()=>x.remove(),700)}});
+let chosen=[],mcat="全部";
+const pic=i=>`<div class="pic" style="background:${okColor(i.color)}55">${src(i.photo)?`<img src="${esc(src(i.photo))}" alt="">`:info(i.cat)[0]}</div>`;
+function advice(l){if(l.length<2)return "點下面的收藏，選 2～6 樣來並排看看 ✨";
+ const unset=l.filter(i=>okColor(i.color).toLowerCase()=="#f7a8b8").length;
+ const hs=l.map(i=>hue(i.color)).filter(h=>h<400);let t;
+ if(hs.length<2)t="以中性色為主，清爽百搭。";else{const a=[...hs].sort((x,y)=>x-y);const gap=Math.max(...a.map((h,n)=>n?h-a[n-1]:h+360-a[a.length-1]));const spread=360-gap;
+  t=spread<=60?"同色系，看起來很溫柔統一。":spread<=120?"鄰近色，協調又有一點層次。":hs.length==2&&spread>=140?"對比色，很跳很有活力，建議一個當主角、一個當點綴。":"顏色很繽紛，可以挑一個當主色，其他少量使用。"}
+ return "🎨 "+t+(unset?"（有 "+unset+" 樣還是預設粉色，用吸管取色後會更準）":"")}
+function match(){chosen=chosen.filter(id=>items.some(i=>i.id==id));const l=chosen.map(id=>items.find(i=>i.id==id));
+ $("side").innerHTML=l.map(i=>`<figure>${pic(i)}<div class="dot" style="background:${okColor(i.color)}"></div>${esc(i.name)}<br><button type="button" data-id="${esc(i.id)}" aria-label="移除 ${esc(i.name)}">✕</button></figure>`).join("");
+ $("hint").textContent=advice(l);
+ const cs=["全部",...new Set(items.map(i=>i.cat))];if(!cs.includes(mcat))mcat="全部";
+ $("mcats").innerHTML=cs.map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${mcat==c}">${esc(c)}</button>`).join("");
+ $("mgrid").innerHTML=items.filter(i=>mcat=="全部"||i.cat==mcat).map(i=>`<button type="button" data-id="${esc(i.id)}" aria-pressed="${chosen.includes(i.id)}">${pic(i)}${i.own=="wish"?"🌠":""}${esc(i.name)}</button>`).join("")||'<small style="grid-column:1/-1">先到「小屋」新增收藏，就能來搭配囉</small>'}
+function toggle(id){if(chosen.includes(id))chosen=chosen.filter(x=>x!=id);else if(chosen.length<6)chosen.push(id);else{$("hint").textContent="最多一次比 6 樣，先移掉一個吧";return}match()}
+$("mgrid").onclick=$("side").onclick=e=>{const b=e.target.closest("button");if(b)toggle(b.dataset.id)};
+$("mcats").onclick=e=>{const b=e.target.closest("button");if(b){mcat=b.dataset.c;match()}};
+$("mclear").onclick=()=>{chosen=[];match()};
+function tab(n){const views={home:"home",book:"bookview",money:"moneyview",match:"matchview"};if(!views[n])n="home";for(const k in views){$(views[k]).hidden=k!=n;$("t-"+k).className=k==n?"main":""}document.body.classList.toggle("book",n=="book");document.body.classList.toggle("money",n=="money");document.body.classList.toggle("match",n=="match");if(n=="money")money();if(n=="match")match();const T={home:["🎀 手帳收藏小屋 🎀","叮鈴～把喜歡的東西變進小屋裡"],book:["🌙 魔法手帳本 🪄","✦ 翻開看看施過魔法的每一頁 ✦"],money:["🌙 魔法帳本 🪄","✦ 看看寶物們花了多少魔法金幣 ✦"],match:["🎨 搭配小桌 🎀","把寶物排排站，看看誰跟誰最配"]};[$("h1").textContent,$("hsub").textContent]=T[n];try{localStorage.setItem("techo-tab",n)}catch(e){}}
+$("t-home").onclick=()=>tab("home");$("t-book").onclick=()=>tab("book");$("t-money").onclick=()=>tab("money");$("t-match").onclick=()=>tab("match");
+addEventListener("pointerdown",e=>{if(!document.body.matches(".book,.money")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let n=0;n<3;n++){const x=document.createElement("span");x.className="spark";x.textContent="✨⭐💫"[n];x.style.left=e.clientX+n*16-24+"px";x.style.top=e.clientY-14-(n%2)*10+"px";document.body.append(x);setTimeout(()=>x.remove(),700)}});
 try{tab(localStorage.getItem("techo-tab"))}catch(e){}
 function openWork(w){if(!ready)return;wedit=w;$("wform").reset();$("wtitle").textContent=w?"✏️ 編輯成品":"📸 新增手帳成品";$("wdate").value=w?w.date:today();$("wname").value=w?.name||"";$("wmemo").value=w?.memo||"";$("wimg").hidden=!w;if(w)$("wimg").src=src(w.photo);$("wdel").hidden=!w;$("wdel").textContent="🗑 刪除";$("wdel").dataset.armed="";$("werr").textContent="";$("wsave").disabled=false;$("wover").hidden=false}
 $("wadd").onclick=()=>openWork(null);$("wcancel").onclick=close;
