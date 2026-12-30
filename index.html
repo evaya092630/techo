@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手帳收藏小屋</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="手帳小屋">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#fff6f3">
+<meta name="claude:search" content="手帳收藏小屋是一個可愛風格的收藏紀錄網頁。可以登記手帳本、紙膠帶、印章、印泥、貼紙等文具，加上照片、顏色、剩餘量與收納位置，也有願望清單、搜尋和靈感抽籤。類似文具庫存管理本。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{--bg:#fff6f3;--card:#fff;--ink:#5b4350;--sub:#9a7f8c;--line:#f3d6dc;--pink:#f7a8b8;--pinkd:#d9607c;--mint:#bfe6d4;--lemon:#ffe9a8;--lav:#dccdf5;--dot:#f6dfe3}
+@media(prefers-color-scheme:dark){:root{--bg:#2b2229;--card:#382c35;--ink:#f7e9ee;--sub:#c4a9b6;--line:#57424f;--pink:#b9627a;--pinkd:#ff9db2;--mint:#3f6656;--lemon:#77653a;--lav:#5b4c7a;--dot:#392d36}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--bg) radial-gradient(var(--dot) 1.5px,transparent 1.5px) 0 0/22px 22px;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px}
+button.main{background:var(--pink);border-color:var(--pink);color:#3d2430}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pinkd);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:960px;margin:auto;padding:20px 16px 90px}
+header{text-align:center;position:relative;background:var(--card);border:2px dashed var(--pink);border-radius:24px;padding:22px 12px 14px}
+header:before{content:"";position:absolute;top:-11px;left:50%;width:120px;height:24px;margin-left:-60px;transform:rotate(-3deg);background:repeating-linear-gradient(45deg,var(--mint) 0 8px,transparent 8px 16px),var(--lemon);opacity:.9}
+h1{margin:0;font-size:1.7rem}header p{margin:2px 0;color:var(--sub);font-size:.9rem}
+.note{margin:12px 0 0;padding:8px 14px;border-radius:14px;background:var(--lemon);font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.stats button{border-radius:18px;padding:8px 2px;font-size:.8rem}.stats b{display:block;font-size:1.4rem}
+</style>
+<div class="wrap">
+<header><h1>🎀 手帳收藏小屋 🎀</h1><p>把喜歡的小東西通通記下來，就不會忘記啦</p></header>
+<div class="note" id="note" role="status">正在打開小屋…</div>
+<style>
+.cal{margin:16px 0 0;background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--line);overflow:hidden;perspective:900px}
+.rings{background:var(--pink);color:#3d2430;display:flex;justify-content:space-between;align-items:center;padding:6px 10px}
+.rings button{background:var(--card);color:var(--ink);border:0;min-width:44px;min-height:36px}
+.page{text-align:center;padding:4px 12px 12px;transform-origin:top;background:var(--card)}
+.page.next{animation:flipn .35s ease-out}.page.prev{animation:flipp .35s ease-out}
+@keyframes flipn{from{transform:rotateX(-75deg);opacity:.2}}@keyframes flipp{from{transform:rotateX(55deg);opacity:.2}}
+#dnum{font-size:4.6rem;line-height:1.15;color:var(--pinkd)}#dsub{color:var(--sub);font-size:.9rem}
+#dmemo{width:100%;margin-top:8px;border:0;border-bottom:2px dashed var(--line);background:transparent;text-align:center;resize:none}
+#dpick{border:0;background:transparent;color:var(--sub);font-size:.85rem}
+</style>
+<section class="cal" id="cal" aria-label="每日日曆">
+<div class="rings"><button id="dprev" aria-label="前一天">◀</button><span id="dmonth"></span><button id="dnext" aria-label="後一天">▶</button></div>
+<div class="page" id="dpage"><div id="dnum"></div><div id="dsub" aria-live="polite"></div>
+<textarea id="dmemo" rows="2" maxlength="300" placeholder="寫一句今天的手帳小記…" aria-label="當日小記" disabled></textarea>
+<div><input type="date" id="dpick" aria-label="跳到指定日期"> <button id="dtoday">回今天</button></div></div>
+</section>
+<div class="stats" id="stats"></div>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:4px 12px;font-size:.9rem}
+.chips button[aria-pressed=true]{background:var(--lav);border-color:var(--pinkd)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tools input,.tools select{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px}
+.tools input{flex:1;min-width:180px}
+</style>
+<div class="chips" id="cats"></div>
+<div class="tools">
+<input id="q" type="search" placeholder="🔍 找名稱、品牌、主題、位置…" aria-label="搜尋">
+<select id="sort" aria-label="排序"><option value="new">最新加入</option><option value="name">名稱</option><option value="color">顏色（彩虹排序）</option><option value="old">最久沒用</option></select>
+<button id="lucky">🎲 靈感抽籤</button>
+</div>
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px;position:relative;cursor:pointer;text-align:left;display:block;width:100%;box-shadow:0 4px 0 var(--line)}
+.pic{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:3rem;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.card h3{margin:6px 2px 0;font-size:1rem;overflow-wrap:anywhere}.card small{display:block;color:var(--sub);margin:0 2px}
+.badge{position:absolute;top:4px;left:4px;background:var(--lemon);border-radius:99px;padding:0 8px;font-size:.75rem}
+.fav{position:absolute;top:2px;right:8px}
+.empty{grid-column:1/-1;text-align:center;background:var(--card);border-radius:20px;padding:30px 14px}
+footer{margin-top:26px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.add{position:fixed;right:18px;bottom:18px;padding:14px 22px;box-shadow:0 5px 14px #0003}
+</style>
+<div class="grid" id="grid"></div>
+<footer><button id="exp">💾 匯出備份</button><button id="imp">📂 匯入備份</button><input type="file" id="impf" accept=".json" hidden></footer>
+</div>
+<button class="main add" id="add">＋ 新增收藏</button>
+<style>
+.over{position:fixed;inset:0;background:#3d243088;display:grid;place-items:center;padding:12px;z-index:5}
+.sheet{background:var(--card);border-radius:24px;border:3px solid var(--pink);width:min(520px,100%);max-height:92vh;overflow:auto;padding:16px}
+.sheet h2{margin:0 0 8px;font-size:1.2rem}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f label{font-size:.85rem;color:var(--sub);min-width:0}.f .w{grid-column:1/-1}
+.f input:not([type=checkbox]),.f select,.f textarea{display:block;width:100%;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 10px;color:var(--ink)}
+.f input[type=color]{height:40px;padding:2px}
+.act{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+#dup{color:var(--pinkd);font-size:.85rem}
+</style>
+<div class="over" id="over" hidden><form class="sheet" id="form" autocomplete="off">
+<h2 id="ftitle"></h2>
+<div class="f">
+<label class="w">名稱（必填）<input id="name" required maxlength="80"></label>
+<div class="w" id="dup" role="status"></div>
+<label>分類<select id="cat"></select></label>
+<label>狀態<select id="own"><option value="own">已擁有</option><option value="wish">想要（願望清單）</option></select></label>
+<label class="w" id="newcatl" hidden>新分類名稱<input id="newcat" maxlength="12"></label>
+<label class="w">照片<input type="file" id="photo" accept="image/*"></label>
+<label>品牌<input id="brand" maxlength="60"></label>
+<label>主題／風格<input id="theme" maxlength="60" placeholder="花草、貓咪、復古…"></label>
+<label>代表色<input type="color" id="color" value="#f7a8b8"></label>
+<label>數量<input type="number" id="qty" min="0" value="1"></label>
+<label id="speclabel">規格<input id="spec" maxlength="60"></label>
+<label>剩餘量／進度<select id="level"></select></label>
+<label>收納位置<input id="place" maxlength="60" placeholder="抽屜第二層"></label>
+<label>購入店家<input id="shop" maxlength="60"></label>
+<label>價格（元）<input type="number" id="price" min="0" step="any"></label>
+<label>購入日期<input type="date" id="date"></label>
+<label>上次使用<input type="date" id="used"></label>
+<label><br><input type="checkbox" id="fav"> 💖 我的最愛</label>
+<label class="w">心得／備註<textarea id="memo" rows="3" maxlength="600" placeholder="適合搭配什麼、紙張會不會透…"></textarea></label>
+</div>
+<div class="act"><button type="button" id="del">🗑 刪除</button><button type="button" id="usebtn">✏️ 今天用了</button><button type="button" id="cancel">取消</button><button class="main" id="save">收進小屋</button></div>
+</form></div>
+<div class="over" id="pop" hidden><div class="sheet" id="popbody" role="dialog" aria-modal="true"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const BASE={ "手帳本":["📔","尺寸／內頁（A6 方格）",["全新未用","使用中","已寫完"]],"紙膠帶":["🎞️","寬度（15mm）"],"印章":["🔖","尺寸／材質"],"印泥":["🎨","油性／水性"],"貼紙":["🌟","尺寸／材質"],"筆":["🖊️","筆尖粗細"],"紙品素材":["💌","尺寸"]};
+const LEVEL=["很多","一半","快用完","用完了"];
+let items=[],custom=[],cat="全部",view="all",editing=null,photoId="",db=null,assets=null,downloads=null,base="",ready=false;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const info=c=>Object.hasOwn(BASE,c)?BASE[c]:["🧸","規格"];
+const catList=()=>[...new Set([...Object.keys(BASE),...custom,...items.map(i=>i.cat)])];
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const okColor=c=>/^#[0-9a-f]{6}$/i.test(c)?c:"#f7a8b8";
+const src=p=>/^[\w-]+$/.test(p)?"/_blob/"+p:/^data:image\//.test(p)?p:"";
+const hue=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(okColor(h).substr(i,2),16)/255),M=Math.max(r,g,b),d=M-Math.min(r,g,b);if(!d)return 400;return 60*(M==r?((g-b)/d+6)%6:M==g?(b-r)/d+2:(r-g)/d+4)};
+const low=i=>i.own=="own"&&(i.level=="快用完"||i.level=="用完了");
+
+function render(){
+ const own=items.filter(i=>i.own=="own");
+ $("stats").innerHTML=[["all","🏠 全部收藏",own.length],["fav","💖 最愛",items.filter(i=>i.fav).length],["low","🥺 快用完",items.filter(low).length],["wish","🌠 願望清單",items.filter(i=>i.own=="wish").length]]
+  .map(([v,t,n])=>`<button data-v="${v}" class="${view==v?"main":""}" aria-pressed="${view==v}"><b>${n}</b>${t}</button>`).join("");
+ $("cats").innerHTML=["全部",...catList()].map(c=>`<button data-c="${esc(c)}" aria-pressed="${cat==c}">${c=="全部"?"✨":info(c)[0]} ${esc(c)} ${(c=="全部"?items:items.filter(i=>i.cat==c)).length}</button>`).join("");
+ const q=$("q").value.trim().toLowerCase(),s=$("sort").value;
+ const list=shown().filter(i=>!q||[i.name,i.brand,i.theme,i.place,i.shop,i.memo,i.cat].join(" ").toLowerCase().includes(q))
+  .sort((a,b)=>s=="name"?a.name.localeCompare(b.name,"zh-Hant"):s=="color"?hue(a.color)-hue(b.color):s=="old"?(a.used||"").localeCompare(b.used||""):b.at-a.at);
+ $("grid").innerHTML=list.map(i=>`<button class="card" data-id="${esc(i.id)}"><div class="pic" style="background:${okColor(i.color)}55">${src(i.photo)?`<img src="${src(i.photo)}" alt="">`:info(i.cat)[0]}</div>${i.own=="wish"?'<span class="badge">想要</span>':low(i)?`<span class="badge">${esc(i.level)}</span>`:""}${i.fav?'<span class="fav">💖</span>':""}<h3>${esc(i.name)}</h3><small>${esc([i.brand,i.theme].filter(Boolean).join("・")||i.cat)}</small><small>×${esc(i.qty)}${i.place?" 📍"+esc(i.place):""}</small></button>`).join("")
+  ||`<div class="empty">🐣<br>${!ready?"載入中…":items.length?"這裡沒有符合的東西喔":"小屋還空空的，按右下角「新增收藏」放進第一個寶物吧！"}</div>`;
+}
+let days={},day=today(),followToday=true,timer;
+const CN=["","初一","初二","初三","初四","初五","初六","初七","初八","初九","初十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"];
+const parse=k=>new Date(k+"T12:00:00"),fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function lunar(d){try{const p=new Intl.DateTimeFormat("zh-TW-u-ca-chinese",{month:"long",day:"numeric"}).formatToParts(d),g=t=>p.find(x=>x.type==t)?.value,n=CN[parseInt(g("day"),10)];return n?"・農曆"+g("month")+n:""}catch(e){return""}}
+function showDay(dir){const d=parse(day);$("dmonth").textContent=d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月";$("dnum").textContent=d.getDate();
+ $("dsub").textContent="星期"+"日一二三四五六"[d.getDay()]+lunar(d)+(day==today()?"・今天":"");$("dmemo").value=days[day]||"";$("dpick").value=day;
+ if(dir){const p=$("dpage");p.classList.remove("next","prev");void p.offsetWidth;p.classList.add(dir>0?"next":"prev")}}
+function go(k){if(!k||k==day)return;flush();const dir=k>day?1:-1;day=k;followToday=k==today();$("dmemo").blur();showDay(dir)}
+const step=n=>{const d=parse(day);d.setDate(d.getDate()+n);go(fmt(d))};
+function flush(){if(!timer)return;clearTimeout(timer);timer=0;keep().catch(()=>note("小記沒有存成功，手機空間可能不足。"))}
+$("dprev").onclick=()=>step(-1);$("dnext").onclick=()=>step(1);$("dtoday").onclick=()=>go(today());$("dpick").onchange=()=>go($("dpick").value);
+$("dmemo").oninput=()=>{const v=$("dmemo").value;if(v)days[day]=v;else delete days[day];clearTimeout(timer);timer=setTimeout(flush,500)};
+$("dmemo").onblur=flush;
+let sx=null,sy;$("dpage").addEventListener("touchstart",e=>{sx=/TEXTAREA|INPUT/.test(e.target.tagName)?null:e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$("dpage").addEventListener("touchend",e=>{if(sx==null)return;const x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;if(Math.abs(x)>50&&Math.abs(x)>Math.abs(y))step(x<0?1:-1);sx=null});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flush();else if(followToday&&day!=today()){day=today();showDay(1)}});
+showDay();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+function shown(){return items.filter(i=>(cat=="全部"||i.cat==cat)&&(view=="all"?i.own=="own"||cat!="全部":view=="fav"?i.fav:view=="low"?low(i):i.own=="wish"))}
+
+/* storage */
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("techo",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function local(){const h=await idb();const d=await new Promise((ok,no)=>{const r=h.transaction("s").objectStore("s").get("d");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});items=d?.items||[];custom=d?.custom||[];days=d?.days||{};$("dmemo").disabled=false;showDay()}
+async function keep(){const h=await idb();await new Promise((ok,no)=>{const t=h.transaction("s","readwrite");t.objectStore("s").put({items,custom,days},"d");t.oncomplete=ok;t.onerror=t.onabort=()=>no(new Error("手機儲存失敗，可能是空間不足"))})}
+async function put(it){
+ if(db){const {id,...d}=it;await db.doc(base+"/"+id).set(d)}
+ else{const old=items;items=[...items.filter(i=>i.id!=it.id),it];try{await keep()}catch(e){items=old;throw e}render()}
+}
+async function remove(id){
+ if(db)await db.doc(base+"/"+id).delete();else{const old=items;items=items.filter(i=>i.id!=id);try{await keep()}catch(e){items=old;throw e}render()}
+}
+const note=t=>{$("note").textContent=t;$("note").hidden=!t};
+async function offline(){try{await local();ready=true;note("資料存在這支手機裡，記得定期按下方「匯出備份」。")}catch(e){note("這個瀏覽器無法儲存資料，請關閉私密瀏覽後再試。")}$("exp").hidden=false;navigator.storage?.persist?.();render()}
+async function start(){
+ const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+ const t=setTimeout(()=>note("雲端回應有點慢，請稍等一下…"),10000);
+ const [d,u,a,dl]=await Promise.all(["db","user","assets","downloads"].map(use));
+ clearTimeout(t);assets=a;downloads=dl;$("exp").hidden=!dl;
+ const uid=u&&await u.id().catch(()=>null);
+ if(!d||!uid)return offline();
+ db=d;base="data/users/"+uid;
+ db.collection(base).onSnapshot(s=>{
+  const all=s.docs.map(x=>({...x.data(),id:x.id}));
+  custom=all.find(x=>x.id=="_settings")?.custom||[];
+  items=all.filter(x=>x.id!="_settings");ready=true;note("");render();
+ },()=>{ready=true;note("讀取資料失敗，請重新整理頁面再試一次。");render()});
+}
+
+/* form */
+const FIELDS=["name","cat","own","brand","theme","color","qty","spec","level","place","shop","price","date","used","memo"];
+function catOptions(v){$("cat").innerHTML=catList().map(c=>`<option>${esc(c)}</option>`).join("")+'<option value="+">＋ 自訂分類…</option>';$("cat").value=v}
+function catChange(){const c=$("cat").value,x=info(c),old=$("level").value;$("speclabel").firstChild.textContent=x[1];$("level").innerHTML=(x[2]||LEVEL).map(l=>`<option>${l}</option>`).join("");if((x[2]||LEVEL).includes(old))$("level").value=old;$("newcatl").hidden=c!="+"}
+function open(it){
+ if(!ready)return;
+ editing=it;photoId=it?.photo||"";$("form").reset();
+ catOptions(it?.cat||(cat!="全部"?cat:"紙膠帶"));catChange();
+ if(it)FIELDS.forEach(k=>$(k).value=it[k]??"");else{$("own").value=view=="wish"?"wish":"own"}
+ $("fav").checked=!!it?.fav;$("ftitle").textContent=it?"✏️ 編輯收藏":"🌷 新增收藏";
+ $("del").hidden=$("usebtn").hidden=!it;$("dup").textContent="";$("save").disabled=false;$("over").hidden=false;$("name").focus();
+}
+const close=()=>{$("over").hidden=true;$("pop").hidden=true};
+function popup(html){$("popbody").innerHTML=html+'<div class="act"><button id="popx">關閉</button></div>';$("pop").hidden=false;$("popx").onclick=()=>$("pop").hidden=true}
+function shrink(file){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>ok({b,url:c.toDataURL("image/jpeg",.7)}),"image/jpeg",.82)};im.onerror=()=>no(new Error("這張照片讀不到，請換 JPG 或 PNG"));im.src=u})}
+$("form").onsubmit=async e=>{
+ e.preventDefault();if(!$("name").value.trim())return;
+ $("save").disabled=true;
+ try{
+  const it={id:editing?.id||"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:editing?.at||Date.now()};
+  FIELDS.forEach(k=>it[k]=$(k).value.trim());it.fav=$("fav").checked;
+  if(it.cat=="+"){it.cat=$("newcat").value.trim()||"其他";if(!catList().includes(it.cat)){custom=[...custom,it.cat];if(db)await db.doc(base+"/_settings").set({custom});}}
+  const f=$("photo").files[0];
+  if(f){const s=await shrink(f);if(!db)photoId=s.url;else if(assets)photoId=(await assets.upload(s.b)).id;else $("dup").textContent=""}
+  it.photo=photoId;
+  await put(it);close();
+ }catch(err){$("dup").textContent="沒有存成功："+(err.message||"請再試一次")}
+ $("save").disabled=false;
+};
+$("name").oninput=()=>{const v=$("name").value.trim().toLowerCase();const m=v.length>1?items.filter(i=>i.id!=editing?.id&&(i.name.toLowerCase().includes(v)||v.includes(i.name.toLowerCase()))):[];$("dup").textContent=m.length?"👀 好像有類似的："+m.slice(0,3).map(i=>i.name+(i.own=="wish"?"（願望）":"")).join("、"):""};
+$("cat").onchange=catChange;$("cancel").onclick=close;$("add").onclick=()=>open(null);
+let armed;
+$("del").onclick=async()=>{if(armed!==editing.id){armed=editing.id;$("del").textContent="再按一次確定刪除";setTimeout(()=>{armed=0;$("del").textContent="🗑 刪除"},3000);return}try{await remove(editing.id);close()}catch(e){$("dup").textContent="刪除失敗，請再試一次"}armed=0;$("del").textContent="🗑 刪除"};
+$("usebtn").onclick=()=>{$("used").value=today();$("form").requestSubmit()};
+$("stats").onclick=e=>{const b=e.target.closest("button");if(b){view=b.dataset.v;cat="全部";render()}};
+$("cats").onclick=e=>{const b=e.target.closest("button");if(b){cat=b.dataset.c;view="all";render()}};
+$("grid").onclick=e=>{const b=e.target.closest(".card");if(b)open(items.find(i=>i.id==b.dataset.id))};
+$("q").oninput=$("sort").onchange=render;
+$("lucky").onclick=()=>{
+ const pool=items.filter(i=>i.own=="own"&&i.level!="用完了"&&i.level!="已寫完");
+ if(!pool.length)return popup("<h2>🎲 靈感抽籤</h2><p>先放幾樣收藏進來，才能抽喔！</p>");
+ const pick=[...new Set(pool.map(i=>i.cat))].map(c=>{const l=pool.filter(i=>i.cat==c);return l[Math.random()*l.length|0]});
+ popup("<h2>🎲 今天的手帳搭配</h2>"+pick.map(i=>`<p>${info(i.cat)[0]} <b>${esc(i.name)}</b>　${esc(i.place?"📍"+i.place:"")}</p>`).join(""));
+};
+$("exp").onclick=async()=>{const name="techo-backup-"+today()+".json",file=new File([JSON.stringify({items,custom,days})],name,{type:"application/json"});
+ try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;a.click()}}catch(e){}};
+$("imp").onclick=()=>ready&&$("impf").click();
+$("impf").onchange=async()=>{
+ const f=$("impf").files[0];if(!f)return;let n=0;
+ try{const d=JSON.parse(await f.text());
+  for(const r of d.items){if(!r?.name||!/^i[a-z0-9]+$/.test(r.id))continue;const it={id:r.id,at:+r.at||Date.now(),fav:!!r.fav,photo:String(r.photo||"")};FIELDS.forEach(k=>it[k]=String(r[k]??""));await put(it);n++}
+  if(d.days){for(const [k,v] of Object.entries(d.days))if(/^\d{4}-\d\d-\d\d$/.test(k))days[k]=String(v);await keep();showDay()}
+  if(Array.isArray(d.custom)){custom=[...new Set([...custom,...d.custom.map(String)])];if(db)await db.doc(base+"/_settings").set({custom});else await keep()}
+  popup(`<p>匯入了 ${n} 筆收藏 🎉</p>`);render();
+ }catch(e){popup(`<p>匯入沒有完成（已匯入 ${n} 筆），請確認是這個小屋匯出的備份檔。</p>`)}
+ $("impf").value="";
+};
+addEventListener("keydown",e=>{if(e.key=="Escape")close()});
+render();start();
+</script>
+</body>
+</html>
