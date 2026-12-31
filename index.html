@@ -43,7 +43,7 @@ body.money header:before{background:linear-gradient(#6fb59b 1.5px,transparent 1.
 body.match header:before{background:repeating-linear-gradient(100deg,#fff4 0 2px,transparent 2px 9px),#f6c4c3!important;transform:rotate(2deg)}
 #wx{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px;min-height:1.6em}
 #wxi{font-size:1.7rem}#wxcity{border:0;background:transparent;color:var(--sub);font-size:16px}
-#wxsrc{font-size:.65rem;color:var(--sub)}
+#wxsrc{display:block;text-align:center;margin:10px 0;font-size:.6rem;color:var(--sub);opacity:.6;text-decoration:none}
 </style>
 </head>
 <body>
@@ -81,7 +81,7 @@ body.book .add,body.money .add,body.match .add{display:none}
 <div class="rings"><button id="dprev" aria-label="前一天">◀</button><span id="dmonth"></span><button id="dnext" aria-label="後一天">▶</button></div>
 <div class="page" id="dpage"><div id="dnum"></div><div id="dsub" aria-live="polite"></div>
 <div id="wx"><span id="wxi" role="img"></span><span id="wxt"></span><select id="wxcity" aria-label="天氣地區"></select></div>
-<a id="wxsrc" href="https://open-meteo.com/">天氣資料 Open-Meteo</a>
+
 <textarea id="dmemo" rows="2" maxlength="300" placeholder="寫一句今天的手帳小記…" aria-label="當日小記" disabled></textarea>
 <div><input type="date" id="dpick" aria-label="跳到指定日期"> <button id="dtoday">回今天</button></div></div>
 </section>
@@ -114,6 +114,7 @@ footer{margin-top:26px;display:flex;gap:8px;flex-wrap:wrap;justify-content:cente
 </style>
 <div class="grid" id="grid"></div>
 <footer><button id="exp">💾 匯出備份</button><button id="imp">📂 匯入備份</button><input type="file" id="impf" hidden></footer>
+<a id="wxsrc" href="https://open-meteo.com/">天氣資料 Open-Meteo</a>
 </div>
 <style>
 #bookview{margin-top:16px}
