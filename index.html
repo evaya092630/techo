@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="手帳小屋">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="theme-color" content="#fff6f3">
-<meta name="claude:search" content="手帳收藏小屋是一個可愛風格的收藏紀錄網頁。可以登記手帳本、紙膠帶、印章、印泥、貼紙等文具，加上照片、顏色、剩餘量與收納位置，也有願望清單、搜尋和靈感抽籤。類似文具庫存管理本。">
+<meta name="claude:search" content="手帳收藏小屋是一個可愛風格的收藏紀錄網頁。可以登記手帳本、紙膠帶、印章、印台、貼紙等文具，加上照片、顏色、剩餘量與收納位置，也有願望清單、搜尋和靈感抽籤。類似文具庫存管理本。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
 :root{--bg:#fff6f3;--card:#fff;--ink:#5b4350;--sub:#9a7f8c;--line:#f3d6dc;--pink:#f7a8b8;--pinkd:#d9607c;--mint:#bfe6d4;--lemon:#ffe9a8;--lav:#dccdf5;--dot:#f6dfe3}
@@ -201,7 +201,7 @@ button.leaf:last-child{border-radius:0 12px 12px 0;box-shadow:inset 18px 0 20px 
 <label>蓋印圖樣（一套章可放很多顆）<br><small>把章蓋在白紙上拍一張，再一顆一顆框起來</small><input type="file" id="imprint" accept="image/*"></label>
 <div id="cutbox" hidden><small>用手指在照片上拖出一個框，框住一顆章</small><canvas id="cut"></canvas><button type="button" class="main" id="cutadd">✂️ 加入這一顆</button> <span id="cutmsg" role="status"></span></div>
 <div id="stlist"></div></div>
-<div class="w" id="multibox" hidden><small>多色印泥：用吸管吸一個顏色，再按加入，重複到每個顏色都有</small><br><button type="button" id="cadd">＋ 把目前代表色加入色組</button><div id="clist"></div></div>
+<div class="w" id="multibox" hidden><small>多色印台：用吸管吸一個顏色，再按加入，重複到每個顏色都有</small><br><button type="button" id="cadd">＋ 把目前代表色加入色組</button><div id="clist"></div></div>
 <div class="w"><button type="button" id="dropbtn" hidden>💧 吸管：從照片取色</button>
 <div id="dropbox" hidden><small>用手指點或拖曳照片，就會吸取那個位置的顏色 <span id="swatch"></span></small><br><button type="button" id="wb">⚪ 先點白紙校正（顏色更準）</button> <small id="wbmsg" role="status"></small><canvas id="pick"></canvas></div></div>
 <label class="w">品牌<input id="brand" maxlength="60" autocapitalize="off" autocorrect="off" placeholder="打第一個字母就會提示"></label>
@@ -235,9 +235,9 @@ button.leaf:last-child{border-radius:0 12px 12px 0;box-shadow:inset 18px 0 20px 
 <div class="over" id="pop" hidden><div class="sheet" id="popbody" role="dialog" aria-modal="true"></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const BASE={ "手帳本":["📔","尺寸／內頁（A6 方格）",["全新未用","使用中","已寫完"]],"膠帶":["🎞️","寬度（15mm）"],"印章":["🔖","尺寸"],"印泥":["🎨","尺寸"],"貼紙":["🌟","尺寸"],"筆":["🖊️","筆尖粗細"],"紙品素材":["💌","尺寸"]};
-const KINDS={"膠帶":["紙膠帶","PET膠帶","切膜膠帶"],"印章":["木頭","水晶"],"印泥":["油性","水性"]},KLABEL={"印章":"材質","貼紙":"材質"};
-const norm=i=>{if(i.cat=="紙膠帶")i={...i,cat:"膠帶",kind:i.kind||"紙膠帶"};if(i.imprint){const {imprint,...r}=i;i={...r,stamps:r.stamps?.length?r.stamps:[{name:"圖樣 1",img:imprint}]}}return i};
+const BASE={ "手帳本":["📔","尺寸／內頁（A6 方格）",["全新未用","使用中","已寫完"]],"膠帶":["🎞️","寬度（15mm）"],"印章":["🔖","尺寸"],"印台":["🎨","尺寸"],"貼紙":["🌟","尺寸"],"筆":["🖊️","筆尖粗細"],"紙品素材":["💌","尺寸"]};
+const KINDS={"膠帶":["紙膠帶","PET膠帶","切膜膠帶"],"印章":["木頭","水晶"],"印台":["油性","水性"]},KLABEL={"印章":"材質","貼紙":"材質"};
+const norm=i=>{const O="\u5370\u6ce5";if(i.cat==O)i={...i,cat:"印台"};if(i.name?.includes(O))i={...i,name:i.name.replaceAll(O,"印台")};if(i.cat=="紙膠帶")i={...i,cat:"膠帶",kind:i.kind||"紙膠帶"};if(i.imprint){const {imprint,...r}=i;i={...r,stamps:r.stamps?.length?r.stamps:[{name:"圖樣 1",img:imprint}]}}return i};
 const okImg=u=>typeof u=="string"&&/^data:image\/[a-z]+;base64,[A-Za-z0-9+\/=]+$/.test(u);
 const kindList=c=>[...new Set([...(Object.hasOwn(KINDS,c)?KINDS[c]:[]),...items.filter(i=>i.cat==c).map(i=>i.kind).filter(Boolean)])];
 let sub="";
@@ -294,7 +294,7 @@ function shown(){return items.filter(i=>(cat=="全部"||i.cat==cat)&&(view=="all
 
 /* storage */
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("techo",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-async function local(){const h=await idb();const d=await new Promise((ok,no)=>{const r=h.transaction("s").objectStore("s").get("d");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});items=(d?.items||[]).map(norm);custom=d?.custom||[];days=d?.days||{};works=d?.works||[];renderWorks();$("dmemo").disabled=false;showDay()}
+async function local(){const h=await idb();const d=await new Promise((ok,no)=>{const r=h.transaction("s").objectStore("s").get("d");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});items=(d?.items||[]).map(norm);custom=(d?.custom||[]).filter(c=>c!="\u5370\u6ce5");days=d?.days||{};works=d?.works||[];renderWorks();$("dmemo").disabled=false;showDay()}
 async function keep(){const h=await idb();await new Promise((ok,no)=>{const t=h.transaction("s","readwrite");t.objectStore("s").put({items,custom,days,works},"d");t.oncomplete=ok;t.onerror=t.onabort=()=>no(new Error("手機儲存失敗，可能是空間不足"))})}
 async function put(it){
  if(db){const {id,...d}=it;await db.doc(base+"/"+id).set(d)}
@@ -323,7 +323,7 @@ async function start(){
 /* form */
 const FIELDS=["name","cat","kind","own","brand","theme","color","qty","spec","level","place","shop","price","date","used","memo"];
 function catOptions(v){$("cat").innerHTML=catList().map(c=>`<option>${esc(c)}</option>`).join("")+'<option value="+">＋ 自訂分類…</option>';$("cat").value=v}
-function catChange(){const c=$("cat").value,x=info(c),old=$("level").value;$("speclabel").firstChild.textContent=x[1];$("level").innerHTML=(x[2]||LEVEL).map(l=>`<option>${l}</option>`).join("");if((x[2]||LEVEL).includes(old))$("level").value=old;$("newcatl").hidden=c!="+";$("impbox").hidden=c!="印章";$("multibox").hidden=c!="印泥";$("kindlabel").firstChild.textContent=KLABEL[c]||"種類";kinds()}
+function catChange(){const c=$("cat").value,x=info(c),old=$("level").value;$("speclabel").firstChild.textContent=x[1];$("level").innerHTML=(x[2]||LEVEL).map(l=>`<option>${l}</option>`).join("");if((x[2]||LEVEL).includes(old))$("level").value=old;$("newcatl").hidden=c!="+";$("impbox").hidden=c!="印章";$("multibox").hidden=c!="印台";$("kindlabel").firstChild.textContent=KLABEL[c]||"種類";kinds()}
 function open(it){
  if(!ready)return;
  editing=it;photoId=it?.photo||"";$("form").reset();
@@ -348,7 +348,7 @@ $("form").onsubmit=async e=>{
   if(f){const s=await shrink(f);if(!db)photoId=s.url;else if(assets)photoId=(await assets.upload(s.b)).id;else $("dup").textContent=""}
   it.photo=photoId;
   if(it.cat=="印章"&&sheet&&(box||!fStamps.length))addCut();
-  it.stamps=it.cat=="印章"?fStamps:[];it.colors=it.cat=="印泥"?fColors:[];
+  it.stamps=it.cat=="印章"?fStamps:[];it.colors=it.cat=="印台"?fColors:[];
   await put(it);close();
  }catch(err){$("dup").textContent="沒有存成功："+(err.message||"請再試一次")}
  $("save").disabled=false;
@@ -379,7 +379,7 @@ $("impf").onchange=async()=>{
   for(const r of d.items){if(!r?.name||!/^i[a-z0-9]+$/.test(r.id))continue;const it={id:r.id,at:+r.at||Date.now(),fav:!!r.fav,photo:String(r.photo||"")};FIELDS.forEach(k=>it[k]=String(r[k]??""));if(okImg(r.imprint))it.imprint=r.imprint;if(Array.isArray(r.stamps))it.stamps=r.stamps.filter(x=>okImg(x?.img)).map(x=>({name:String(x.name||"圖樣"),img:x.img}));if(Array.isArray(r.colors))it.colors=r.colors.filter(x=>/^#[0-9a-f]{6}$/i.test(x?.color)).map(x=>({name:String(x.name||""),color:x.color}));await put(norm(it));n++}
   if(d.days){for(const [k,v] of Object.entries(d.days))if(/^\d{4}-\d\d-\d\d$/.test(k))days[k]=String(v);await keep();showDay()}
   if(Array.isArray(d.works)){for(const w of d.works){if(!/^w[a-z0-9]+$/.test(w?.id)||!/^data:image\//.test(w.photo))continue;works=[...works.filter(x=>x.id!=w.id),{id:w.id,photo:String(w.photo),date:String(w.date||""),name:String(w.name||""),memo:String(w.memo||"")}]}await keep();renderWorks()}
-  if(Array.isArray(d.custom)){custom=[...new Set([...custom,...d.custom.map(String)])];if(db)await db.doc(base+"/_settings").set({custom});else await keep()}
+  if(Array.isArray(d.custom)){custom=[...new Set([...custom,...d.custom.map(String).filter(c=>c!="\u5370\u6ce5")])];if(db)await db.doc(base+"/_settings").set({custom});else await keep()}
   popup(`<p>匯入了 ${n} 筆收藏 🎉</p>`);render();
  }catch(e){popup(`<p>匯入沒有完成（已匯入 ${n} 筆），請確認是這個小屋匯出的備份檔。</p>`)}
  $("impf").value="";
@@ -416,7 +416,7 @@ function loadPick(u){white=null;calib=false;$("wbmsg").textContent="";$("dropbtn
 $("photo").onchange=()=>{const f=$("photo").files[0];if(pickUrl)URL.revokeObjectURL(pickUrl);pickUrl=f?URL.createObjectURL(f):"";loadPick(pickUrl||src(photoId))};
 $("dropbtn").onclick=()=>{$("dropbox").hidden=!$("dropbox").hidden;$("swatch").style.background=$("color").value};
 function sample(e){const c=$("pick"),r=c.getBoundingClientRect(),x=Math.max(0,Math.min(c.width-3,(e.clientX-r.left)*c.width/r.width-1)),y=Math.max(0,Math.min(c.height-3,(e.clientY-r.top)*c.height/r.height-1)),d=c.getContext("2d").getImageData(x,y,3,3).data,v=[0,1,2].map(n=>{let t=0;for(let i=n;i<d.length;i+=4)t+=d[i];return t/9});
- if(calib){calib=false;if(Math.min(...v)<90){$("wbmsg").textContent="這裡太暗了，請點白紙的地方";return}white=v;$("wbmsg").textContent="校正好了，現在點印泥顏色";return}
+ if(calib){calib=false;if(Math.min(...v)<90){$("wbmsg").textContent="這裡太暗了，請點白紙的地方";return}white=v;$("wbmsg").textContent="校正好了，現在點印台顏色";return}
  $("color").value="#"+v.map((t,n)=>Math.min(255,Math.round(white?t*245/white[n]:t)).toString(16).padStart(2,"0")).join("");$("swatch").style.background=$("color").value}
 $("wb").onclick=()=>{calib=true;$("wbmsg").textContent="請點照片裡的白紙"};
 $("pick").onpointerdown=e=>{$("pick").setPointerCapture?.(e.pointerId);drag=!calib;sample(e)};
@@ -468,10 +468,10 @@ function stampDraw(cv,url,color){const im=new Image();im.onload=()=>{const k=Mat
 const sel=new Set();
 const variants=i=>i.cat=="印章"?(i.stamps||[]).filter(x=>okImg(x.img)):i.colors?.length?i.colors:[{name:"",color:i.color}];
 function chosenOf(i){const v=variants(i),on=v.map((x,n)=>n).filter(n=>sel.has(i.id+":"+n));return on.length?on:v.length?[0]:[]}
-function stamping(l){const st=l.filter(i=>i.cat=="印章"),ink=l.filter(i=>i.cat=="印泥"),out=$("stamps");out.innerHTML="";
+function stamping(l){const st=l.filter(i=>i.cat=="印章"),ink=l.filter(i=>i.cat=="印台"),out=$("stamps");out.innerHTML="";
  $("vars").innerHTML=[...st,...ink].filter(i=>variants(i).length>1).map(i=>{const on=chosenOf(i);return `<small>${esc(i.name)}：</small><div class="chips">${variants(i).map((v,n)=>`<button type="button" data-v="${esc(i.id)}:${n}" aria-pressed="${on.includes(n)}">${v.color?`<span style="color:${okColor(v.color)}">●</span> `:""}${esc(v.name||"顏色 "+(n+1))}</button>`).join("")}</div>`}).join("");
  const no=st.filter(i=>!variants(i).length);let tip="";
- if(st.length&&!ink.length)tip="再點一個印泥，就能看蓋出來的顏色。";else if(ink.length&&!st.length)tip="再點一個印章，就能蓋蓋看。";else if(no.length)tip="「"+no.map(i=>i.name).join("、")+"」還沒有蓋印圖樣，到小屋編輯它、上傳一張就可以了。";
+ if(st.length&&!ink.length)tip="再點一個印台，就能看蓋出來的顏色。";else if(ink.length&&!st.length)tip="再點一個印章，就能蓋蓋看。";else if(no.length)tip="「"+no.map(i=>i.name).join("、")+"」還沒有蓋印圖樣，到小屋編輯它、上傳一張就可以了。";
  let count=0;for(const s of st)for(const a of chosenOf(s))for(const k of ink)for(const c of chosenOf(k)){if(++count>24){tip="一次最多顯示 24 種組合，少選幾個看看。";return tip}
   const p=variants(s)[a],q=variants(k)[c],label=s.name+"・"+p.name+" × "+k.name+(q.name?"・"+q.name:""),f=document.createElement("figure"),cv=document.createElement("canvas");cv.setAttribute("role","img");cv.setAttribute("aria-label",label);f.append(cv,label);out.append(f);stampDraw(cv,p.img,okColor(q.color))}
  return tip}
