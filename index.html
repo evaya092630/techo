@@ -162,7 +162,10 @@ button.leaf:last-child{border-radius:0 12px 12px 0;box-shadow:inset 18px 0 20px 
 .pickgrid button{padding:3px;border-radius:12px;min-width:0;font-size:.7rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pickgrid button[aria-pressed=true]{border-color:var(--pinkd);background:var(--lav)}
 #pager{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
-#pager button{min-width:44px;min-height:44px}
+#pager{flex-wrap:nowrap;align-items:center}
+#pager button{min-height:44px;white-space:nowrap}
+#pager button:disabled{opacity:.4}
+#pager select{min-height:44px;width:auto;font-size:16px;text-align:center}
 </style>
 <div id="matchview" hidden>
 <div class="tray"><div class="side" id="side"></div><p id="hint" role="status"></p><div id="vars"></div><div id="stamps"></div><div style="text-align:right"><button id="mclear">清空重選</button></div></div>
@@ -268,7 +271,7 @@ function render(){
   .sort((a,b)=>s=="name"?a.name.localeCompare(b.name,"zh-Hant"):s=="color"?hue(a.color)-hue(b.color):s=="old"?(a.used||"").localeCompare(b.used||""):s=="date"?(b.date||"").localeCompare(a.date||"")||b.at-a.at:b.at-a.at);
  const key=[cat,view,sub,q,s].join("|");if(key!=pkey){pkey=key;page=0}
  const pages=Math.max(1,Math.ceil(list.length/6));page=Math.min(page,pages-1);
- $("pager").innerHTML=pages>1?Array.from({length:pages},(_,n)=>`<button type="button" data-p="${n}" class="${n==page?"main":""}" aria-pressed="${n==page}">P${n+1}</button>`).join(""):"";
+ $("pager").innerHTML=pages>1?`<button type="button" data-p="${page-1}"${page?"":" disabled"}>‹ 上一頁</button><select id="pgsel" aria-label="跳到第幾頁">${Array.from({length:pages},(_,n)=>`<option value="${n}"${n==page?" selected":""}>第 ${n+1} / ${pages} 頁</option>`).join("")}</select><button type="button" data-p="${page+1}"${page<pages-1?"":" disabled"}>下一頁 ›</button>`:"";
  $("grid").innerHTML=list.slice(page*6,page*6+6).map(i=>`<button class="card" data-id="${esc(i.id)}"><div class="pic" style="background:${okColor(i.color)}55">${src(i.photo)?`<img src="${esc(src(i.photo))}" alt="">`:info(i.cat)[0]}</div>${i.own=="wish"?'<span class="badge">想要</span>':low(i)?`<span class="badge">${esc(i.level)}</span>`:""}${i.fav?'<span class="fav">💖</span>':""}<h3>${esc(i.name)}</h3><small>${esc([i.kind,i.brand,i.theme].filter(Boolean).join("・")||i.cat)}</small><small>×${esc(i.qty)}${i.stamps?.length?"・"+i.stamps.length+" 個圖樣":""}${i.colors?.length?"・"+i.colors.length+" 色":""}${i.place?" 📍"+esc(i.place):""}</small>${dots(i)}</button>`).join("")
   ||`<div class="empty">🐣<br>${!ready?"載入中…":items.length?"這裡沒有符合的東西喔":"小屋還空空的，按右下角「新增收藏」放進第一個寶物吧！"}</div>`;
 }
@@ -363,9 +366,11 @@ $("cats").onclick=e=>{const b=e.target.closest("button");if(b){cat=b.dataset.c;v
 $("subs").onclick=e=>{const b=e.target.closest("button");if(b){sub=b.dataset.k;render()}};
 $("grid").onclick=e=>{const b=e.target.closest(".card");if(b)open(items.find(i=>i.id==b.dataset.id))};
 $("q").oninput=$("sort").onchange=render;
-$("pager").onclick=e=>{const b=e.target.closest("button");if(b){page=+b.dataset.p;render();$("grid").scrollIntoView({block:"start"})}};
+const goPage=n=>{page=+n;render();$("grid").scrollIntoView({block:"start"})};
+$("pager").onclick=e=>{const b=e.target.closest("button");if(b)goPage(b.dataset.p)};
+$("pager").onchange=e=>goPage(e.target.value);
 $("lucky").onclick=()=>{
- const pool=items.filter(i=>i.own=="own"&&i.level!="用完了"&&i.level!="已寫完");
+ const pool=items.filter(i=>i.own=="own"&&i.cat!="工具"&&i.level!="用完了"&&i.level!="已寫完");
  if(!pool.length)return popup("<h2>🎲 靈感抽籤</h2><p>先放幾樣收藏進來，才能抽喔！</p>");
  const pick=[...new Set(pool.map(i=>i.cat))].map(c=>{const l=pool.filter(i=>i.cat==c);return l[Math.random()*l.length|0]});
  popup("<h2>🎲 今天的手帳搭配</h2>"+pick.map(i=>`<p>${info(i.cat)[0]} <b>${esc(i.name)}</b>　${esc(i.place?"📍"+i.place:"")}</p>`).join(""));
