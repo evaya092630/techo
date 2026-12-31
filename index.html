@@ -373,7 +373,10 @@ $("lucky").onclick=()=>{
  const pool=items.filter(i=>i.own=="own"&&i.cat!="工具"&&i.level!="用完了"&&i.level!="已寫完");
  if(!pool.length)return popup("<h2>🎲 靈感抽籤</h2><p>先放幾樣收藏進來，才能抽喔！</p>");
  const pick=[...new Set(pool.map(i=>i.cat))].map(c=>{const l=pool.filter(i=>i.cat==c);return l[Math.random()*l.length|0]});
- popup("<h2>🎲 今天的手帳搭配</h2>"+pick.map(i=>`<p>${info(i.cat)[0]} <b>${esc(i.name)}</b>　${esc(i.place?"📍"+i.place:"")}</p>`).join(""));
+ popup("<h2>🎲 今天的手帳搭配</h2>"+pick.map(i=>`<p>${info(i.cat)[0]} <b>${esc(i.name)}</b>　${esc(i.place?"📍"+i.place:"")}</p>`).join("")+'<div class="act"><button type="button" class="main" id="togo">🎨 到搭配桌看看</button></div>');
+ $("togo").onclick=()=>{chosen=pick.map(i=>i.id);mcat="全部";
+  for(const i of pick){const v=variants(i);if(v.length>1){v.forEach((x,n)=>sel.delete(i.id+":"+n));sel.add(i.id+":"+(Math.random()*v.length|0))}}
+  $("pop").hidden=true;tab("match");$("matchview").scrollIntoView({block:"start"})};
 };
 $("exp").onclick=async()=>{const name="techo-backup-"+today()+".json",file=new File([JSON.stringify({items,custom,days,works})],name,{type:"application/json"});
  try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;a.click()}}catch(e){}};
