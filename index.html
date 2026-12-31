@@ -37,6 +37,13 @@ body.book .tabs button.main,body.money .tabs button.main{box-shadow:0 0 12px var
 #cut{display:block;max-width:100%;max-height:360px;margin:6px auto;border-radius:12px;touch-action:none}
 .vr{display:flex;gap:8px;align-items:center;margin-top:6px}.vr img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px}
 .vr input[type=text]{flex:1;min-width:0}.f .vr input[type=color]{width:48px;flex:none}.dots{display:flex;height:8px;border-radius:8px;overflow:hidden;margin-top:4px}.dots i{flex:1}
+header:before{width:140px!important;margin-left:-70px!important;height:26px!important;opacity:.95!important;background:linear-gradient(#f29bb0 1.5px,transparent 1.5px) 0 0/7px 7px,linear-gradient(90deg,#f29bb0 1.5px,transparent 1.5px) 0 0/7px 7px,#fffdfd!important;box-shadow:0 1px 3px #0002}
+body.book header:before{background:repeating-linear-gradient(100deg,#fff4 0 2px,transparent 2px 9px),#c3cdf7!important;transform:rotate(3deg)}
+body.money header:before{background:linear-gradient(#6fb59b 1.5px,transparent 1.5px) 0 0/7px 7px,linear-gradient(90deg,#6fb59b 1.5px,transparent 1.5px) 0 0/7px 7px,#fffdfd!important;transform:rotate(-2deg)}
+body.match header:before{background:repeating-linear-gradient(100deg,#fff4 0 2px,transparent 2px 9px),#f6c4c3!important;transform:rotate(2deg)}
+#wx{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px;min-height:1.6em}
+#wxi{font-size:1.7rem}#wxcity{border:0;background:transparent;color:var(--sub);font-size:16px}
+#wxsrc{font-size:.65rem;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -73,6 +80,8 @@ body.book .add,body.money .add,body.match .add{display:none}
 <section class="cal" id="cal" aria-label="每日日曆">
 <div class="rings"><button id="dprev" aria-label="前一天">◀</button><span id="dmonth"></span><button id="dnext" aria-label="後一天">▶</button></div>
 <div class="page" id="dpage"><div id="dnum"></div><div id="dsub" aria-live="polite"></div>
+<div id="wx"><span id="wxi" role="img"></span><span id="wxt"></span><select id="wxcity" aria-label="天氣地區"></select></div>
+<a id="wxsrc" href="https://open-meteo.com/">天氣資料 Open-Meteo</a>
 <textarea id="dmemo" rows="2" maxlength="300" placeholder="寫一句今天的手帳小記…" aria-label="當日小記" disabled></textarea>
 <div><input type="date" id="dpick" aria-label="跳到指定日期"> <button id="dtoday">回今天</button></div></div>
 </section>
@@ -259,7 +268,7 @@ let works=[],wedit=null,wall=false,days={},day=today(),followToday=true,timer;
 const CN=["","初一","初二","初三","初四","初五","初六","初七","初八","初九","初十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"];
 const parse=k=>new Date(k+"T12:00:00"),fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function lunar(d){try{const p=new Intl.DateTimeFormat("zh-TW-u-ca-chinese",{month:"long",day:"numeric"}).formatToParts(d),g=t=>p.find(x=>x.type==t)?.value,n=CN[parseInt(g("day"),10)];return n?"・農曆"+g("month")+n:""}catch(e){return""}}
-function showDay(dir){const d=parse(day);$("dmonth").textContent=d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月";$("dnum").textContent=d.getDate();
+function showDay(dir){const d=parse(day);if(typeof paintWx=="function")paintWx();$("dmonth").textContent=d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月";$("dnum").textContent=d.getDate();
  $("dsub").textContent="星期"+"日一二三四五六"[d.getDay()]+lunar(d)+(day==today()?"・今天":"");$("dmemo").value=days[day]||"";$("dpick").value=day;
  if(dir){const p=$("dpage");p.classList.remove("next","prev");void p.offsetWidth;p.classList.add(dir>0?"next":"prev")}}
 function go(k){if(!k||k==day)return;flush();const dir=k>day?1:-1;day=k;followToday=k==today();$("dmemo").blur();showDay(dir)}
@@ -484,6 +493,21 @@ $("wform").onsubmit=async e=>{e.preventDefault();$("wsave").disabled=true;
  catch(err){$("werr").textContent=err.message||"沒有存成功，請再試一次";$("wsave").disabled=false}};
 $("wdel").onclick=async()=>{const b=$("wdel");if(!b.dataset.armed){b.dataset.armed="1";b.textContent="再按一次確定刪除";return}try{await saveWorks(works.filter(x=>x.id!=wedit.id));close()}catch(e){$("werr").textContent="刪除失敗，請再試一次"}};
 renderWorks();
+/* 天氣 */
+var CITY={"台北":[25.04,121.56],"新北":[25.01,121.46],"基隆":[25.13,121.74],"桃園":[24.99,121.30],"新竹":[24.80,120.97],"苗栗":[24.56,120.82],"台中":[24.15,120.67],"彰化":[24.08,120.54],"南投":[23.91,120.69],"雲林":[23.71,120.54],"嘉義":[23.48,120.45],"台南":[22.99,120.21],"高雄":[22.63,120.30],"屏東":[22.67,120.49],"宜蘭":[24.75,121.75],"花蓮":[23.99,121.60],"台東":[22.76,121.14],"澎湖":[23.57,119.58],"金門":[24.45,118.38],"馬祖":[26.16,119.95]},wx=null,wxmsg="",wxseq=0;
+var store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+function icon(c){return c==0?["☀️","晴"]:c<=2?["🌤️","多雲時晴"]:c==3?["☁️","陰"]:c<=48?["🌫️","霧"]:c>=95?["⛈️","雷雨"]:(c>=71&&c<=77)||c==85||c==86?["❄️","雪"]:["☂️","雨"]}
+function paintWx(){if(typeof wx=="undefined")return;const t=$("wxt"),i=$("wxi"),n=wx?.daily?.time?.indexOf(day)??-1;i.textContent="";i.removeAttribute("aria-label");
+ if(n<0||wx.daily.weather_code[n]==null){t.textContent=wx?"這天沒有天氣資料":wxmsg||"選地區看天氣 →";return}
+ const D=wx.daily,now=day==today()&&wx.current?.time?.slice(0,10)==day,[e,name]=icon(now?wx.current.weather_code:D.weather_code[n]),r=D.precipitation_probability_max?.[n],deg=v=>v==null?"–":Math.round(v)+"°";
+ i.textContent=e;i.setAttribute("aria-label",name);t.textContent=(now?"現在 "+deg(wx.current.temperature_2m)+"・":"")+deg(D.temperature_2m_min[n])+"～"+deg(D.temperature_2m_max[n])+(r!=null&&day>=today()?"・降雨 "+r+"%":"")}
+async function loadWx(){const c=store("techo-city");if(!c){wx=null;wxmsg="";paintWx();return}const seq=++wxseq,old=store("techo-wx");wx=old?.c==c.name?old.d:null;wxmsg="天氣讀取中…";paintWx();
+ try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&past_days=92&forecast_days=16&timezone=auto`);if(!r.ok)throw 0;const d=await r.json();if(seq!=wxseq)return;wx=d;store("techo-wx",{c:c.name,d})}catch(e){if(seq!=wxseq)return;wxmsg="現在抓不到天氣"}paintWx()}
+function cityOptions(){const c=store("techo-city");$("wxcity").innerHTML=`<option value="">📍 選地區</option><option value="here">目前位置</option>`+Object.keys(CITY).map(k=>`<option>${k}</option>`).join("");$("wxcity").value=c?(c.name=="目前位置"?"here":c.name):""}
+$("wxcity").onchange=()=>{const v=$("wxcity").value,set=c=>{store("techo-city",c);cityOptions();loadWx()};
+ if(v=="here"){const fail=()=>{cityOptions();wx=null;wxmsg="拿不到位置，請改選縣市";paintWx()};if(!navigator.geolocation)return fail();navigator.geolocation.getCurrentPosition(p=>set({name:"目前位置",lat:p.coords.latitude.toFixed(2),lon:p.coords.longitude.toFixed(2)}),fail,{timeout:10000})}
+ else set(v?{name:v,lat:CITY[v][0],lon:CITY[v][1]}:null)};
+cityOptions();loadWx();document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWx()});
 render();start();
 </script>
 </body>
