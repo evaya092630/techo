@@ -44,6 +44,7 @@ body.match header:before{width:190px !important;height:34px !important;margin-le
 #wx{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px;min-height:1.6em}
 #wxi{font-size:1.7rem}#wxcity{border:0;background:transparent;color:var(--sub);font-size:16px}
 #wxsrc{display:block;text-align:center;margin:10px 0;font-size:.6rem;color:var(--sub);opacity:.6;text-decoration:none}
+#dprev,#dnext{background:none!important;border:0!important;box-shadow:none!important;color:#fff;font-size:34px;line-height:1;padding:0 14px;min-width:44px;min-height:44px}
 </style>
 </head>
 <body>
@@ -78,7 +79,7 @@ body.book .add,body.money .add,body.match .add{display:none}
 #dpick{border:0;background:transparent;color:var(--sub);font-size:.85rem}
 </style>
 <section class="cal" id="cal" aria-label="每日日曆">
-<div class="rings"><button id="dprev" aria-label="前一天">◀</button><span id="dmonth"></span><button id="dnext" aria-label="後一天">▶</button></div>
+<div class="rings"><button id="dprev" aria-label="前一天">‹</button><span id="dmonth"></span><button id="dnext" aria-label="後一天">›</button></div>
 <div class="page" id="dpage"><div id="dnum"></div><div id="dsub" aria-live="polite"></div>
 <div id="wx"><span id="wxi" role="img"></span><span id="wxt"></span><select id="wxcity" aria-label="天氣地區"></select></div>
 
