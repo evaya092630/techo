@@ -77,12 +77,21 @@ body.book .add,body.money .add,body.match .add{display:none}
 #dnum{font-size:4.6rem;line-height:1.15;color:var(--pinkd)}#dsub{color:var(--sub);font-size:.9rem}
 #dmemo{width:100%;margin-top:8px;border:0;border-bottom:2px dashed var(--line);background:transparent;text-align:center;resize:none}
 #dpick{border:0;background:transparent;color:var(--sub);font-size:.85rem}
+#tarot{display:block;margin:8px auto 0;max-width:100%;line-height:1.5}
+.tcard{width:min(250px,100%);margin:4px auto;padding:10px;border-radius:22px;border:3px solid #fff;box-shadow:0 4px 14px #0002;color:#5c4450;text-align:center;animation:flip .7s ease-out}
+.tin{border:2px dashed #ffffffee;border-radius:16px;padding:10px 12px;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.tart{width:150px;height:170px;border-radius:80px 80px 20px 20px;background:#fffb;position:relative;display:flex;align-items:center;justify-content:center}
+.tart b{font-size:76px;font-weight:400}.tart i{position:absolute;right:14px;bottom:12px;font-size:34px;font-style:normal}
+.tart span{position:absolute;left:20px;top:46px;color:#d9a441}.tart span:last-child{left:auto;right:24px;top:32px}
+.tcard h2{margin:6px 0 0}.tcard p{margin:4px 0 8px;line-height:1.7}
+@keyframes flip{from{transform:rotateY(90deg) scale(.9)}to{transform:none}}
 </style>
 <section class="cal" id="cal" aria-label="每日日曆">
 <div class="rings"><button id="dprev" aria-label="前一天">‹</button><span id="dmonth"></span><button id="dnext" aria-label="後一天">›</button></div>
 <div class="page" id="dpage"><div id="dnum"></div><div id="dsub" aria-live="polite"></div>
 <div id="wx"><span id="wxi" role="img"></span><span id="wxt"></span><select id="wxcity" aria-label="天氣地區"></select></div>
 
+<button type="button" id="tarot" hidden></button>
 <textarea id="dmemo" rows="2" maxlength="300" placeholder="寫一句今天的手帳小記…" aria-label="當日小記" disabled></textarea>
 <div><input type="date" id="dpick" aria-label="跳到指定日期"> <button id="dtoday">回今天</button></div></div>
 </section>
@@ -277,11 +286,21 @@ function render(){
   ||`<div class="empty">🐣<br>${!ready?"載入中…":items.length?"這裡沒有符合的東西喔":"小屋還空空的，按右下角「新增收藏」放進第一個寶物吧！"}</div>`;
 }
 let works=[],wedit=null,wall=false,days={},day=today(),followToday=true,timer;
+/* 今日小卡 */
+let draws={};
+const TAROT=[["愚者","🎒","🌼","#fde7c8",["想試的排版就直接貼下去，歪一點也可愛。","今天適合走一條沒走過的小路。","還沒準備好也沒關係，先出發再說。","帶著好奇心，普通的事也會變有趣。","第一頁不用完美，寫下去就是開始。"]],["魔術師","🪄","✨","#e6dcf7",["你手邊的東西，已經足夠變出好看的一頁。","想做的事，今天先動手做十分鐘。","你比自己以為的更有辦法。","把一個小點子變成看得見的東西吧。","專心做一件事，魔法就會出現。"]],["女祭司","🌙","📖","#dbe6f8",["先安靜一下，你心裡其實有答案。","不急著說出口的事，可以先寫下來。","相信那個小小的直覺。","留一點時間給只有自己的角落。","今天多觀察，少下結論。"]],["皇后","🌷","👑","#fbdde6",["今天請好好寵愛自己一下。","喜歡的東西放在看得到的地方，心情會變好。","慢慢養的東西，會慢慢開花。","吃點好吃的，把味道記進手帳裡。","溫柔也是一種力量。"]],["皇帝","🏰","🛡️","#f8d9cc",["整理一小格抽屜，心裡也會清爽。","替自己訂一個做得到的小計畫。","該說不的時候，可以穩穩地說。","把重要的事排在最前面。","你有能力照顧好自己的節奏。"]],["教皇","🔔","📜","#f3e7c9",["去問問有經驗的人，會省下很多力氣。","老方法今天特別好用。","分享你會的小技巧給朋友吧。","固定的小儀式能讓人安心。","學一點新東西，記一行就好。"]],["戀人","💞","🍓","#fcd9de",["跟喜歡的人分享一件今天的小事。","選你真心喜歡的，不是看起來最划算的。","一起做的事，值得貼一張紀念。","對自己說話，也要像對喜歡的人一樣。","好的搭配，是彼此讓對方更好看。"]],["戰車","🚲","⭐","#d8ecf7",["拖很久的那件事，今天推它一把。","方向對了，慢一點也會到。","完成一件就幫自己蓋個章。","分心的時候，回到眼前這一步。","你已經前進很多了，回頭翻翻看。"]],["力量","🦁","🎀","#ffe6bf",["溫柔地堅持，比用力更有用。","情緒來了先抱抱它，不用趕走。","今天的耐心會有回報。","做不好也願意再試，就很厲害。","深呼吸三次，再決定下一步。"]],["隱者","🏮","⛰️","#dde3e8",["一個人的手帳時間很珍貴。","關掉一下通知，聽聽自己。","想不通就先睡一覺。","小小的燈也能照亮下一步。","不必跟別人比收藏和進度。"]],["命運之輪","🎡","🍀","#d9f0df",["轉機可能藏在一件小事裡。","計畫變了，說不定更好玩。","低潮會轉過去的。","今天留意巧合，記下來。","好運喜歡有在行動的人。"]],["正義","⚖️","🕊️","#e4e4f6",["花錢前想一下：我是需要，還是很喜歡？兩個都算理由。","對別人公平，也對自己公平。","把事情寫成兩欄，答案會清楚一點。","說清楚比猜來猜去輕鬆。","做得好的地方，也要記一筆。"]],["倒吊人","🙃","🍃","#d6efe8",["換個角度貼，可能更好看。","卡住的時候，先停一下不是退步。","放下一個不必要的堅持。","等待的時間，可以拿來做喜歡的事。","倒過來想想看，會有新發現。"]],["死神","🦋","🌅","#eadcf0",["用完的紙膠帶，代表你好好享受過它。","舊的一頁翻過去，新的空白很舒服。","捨得整理，新的喜歡才有位置。","結束一件事，也是給自己自由。","改變是在幫你換新裝。"]],["節制","🫖","🌈","#d9ecf5",["今天一切剛剛好就好。","忙一下、歇一下，交替著來。","顏色少一點，畫面反而更耐看。","把水喝夠，把覺睡飽。","慢慢混合，會調出屬於你的顏色。"]],["惡魔","🍬","😈","#eed9e2",["限量款很誘人，先放購物車一天看看。","看一下最近什麼讓你停不下來。","你可以喜歡，但不用被它牽著走。","滑手機的十分鐘，換成畫畫十分鐘。","誠實面對想要的，就沒那麼可怕。"]],["高塔","⚡","🧱","#e3def0",["突然的意外，也能寫成故事。","印章蓋歪了，就畫個框說是設計。","撐不住的地方，可以開口求助。","打掉重來，有時候反而快。","先照顧好自己，其他慢慢收拾。"]],["星星","⭐","💧","#dcebff",["許一個小願望，寫進手帳裡。","你正在慢慢好起來。","相信喜歡的事會帶你去好地方。","今天的小亮點，值得畫一顆星。","就算只有一點光，也請期待。"]],["月亮","🌙","🐇","#dfdcf3",["看不清楚的事，先別急著擔心。","夜裡的煩惱，白天再看會小一點。","做的夢也許有靈感，記下來。","不安的時候，寫出來就清楚一些。","問清楚，比自己想像更安心。"]],["太陽","☀️","🌻","#fff0b8",["今天適合用最亮的顏色。","大方開心，不用客氣。","去曬一下太陽，心情會蓬起來。","你的笑容也是別人的好天氣。","把今天的開心貼得大大的。"]],["審判","🎺","💌","#f6e2d3",["翻翻以前的手帳，你長大了不少。","那個一直想做的事在叫你了。","原諒從前的自己吧。","回覆那個惦記很久的訊息。","今天適合做一個清楚的決定。"]],["世界","🌍","🎊","#d7f0ea",["完成的事值得好好慶祝。","這一路收集的回憶，都很完整。","你和喜歡的事物，正在連成一個圓。","收個尾，下一段旅程就開始了。","今天的你，已經很足夠。"]]];
+const ROMAN="0 I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX XXI".split(" ");
+const okDraw=v=>!!(v&&TAROT[v.c]&&TAROT[v.c][4][v.m]);
+function paintTarot(){const b=$("tarot"),v=draws[day],has=okDraw(v);b.hidden=!has&&day!=today();b.disabled=$("dmemo").disabled;
+ b.textContent=has?TAROT[v.c][1]+" "+TAROT[v.c][0]+"｜"+TAROT[v.c][4][v.m]:"🔮 抽今日小卡"}
+function showCard(v){const [n,a,c,bg,m]=TAROT[v.c];popup(`<div class="tcard" style="background:${bg}"><div class="tin"><small>${ROMAN[v.c]}</small><div class="tart"><span>✦</span><b>${a}</b><i>${c}</i><span>✧</span></div><h2>${n}</h2><p>${m[v.m]}</p></div></div>`)}
+async function tapTarot(){let v=draws[day];if(!okDraw(v)){if(day!=today())return;const c=Math.random()*22|0;v=draws[day]={c,m:Math.random()*5|0};paintTarot();try{await keep()}catch(e){note("小卡沒有存成功，手機空間可能不足。")}}showCard(v)}
+$("tarot").onclick=tapTarot;
 const CN=["","初一","初二","初三","初四","初五","初六","初七","初八","初九","初十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"];
 const parse=k=>new Date(k+"T12:00:00"),fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function lunar(d){try{const p=new Intl.DateTimeFormat("zh-TW-u-ca-chinese",{month:"long",day:"numeric"}).formatToParts(d),g=t=>p.find(x=>x.type==t)?.value,n=CN[parseInt(g("day"),10)];return n?"・農曆"+g("month")+n:""}catch(e){return""}}
 function showDay(dir){const d=parse(day);if(typeof paintWx=="function")paintWx();$("dmonth").textContent=d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月";$("dnum").textContent=d.getDate();
- $("dsub").textContent="星期"+"日一二三四五六"[d.getDay()]+lunar(d)+(day==today()?"・今天":"");$("dmemo").value=days[day]||"";$("dpick").value=day;
+ $("dsub").textContent="星期"+"日一二三四五六"[d.getDay()]+lunar(d)+(day==today()?"・今天":"");$("dmemo").value=days[day]||"";$("dpick").value=day;paintTarot();
  if(dir){const p=$("dpage");p.classList.remove("next","prev");void p.offsetWidth;p.classList.add(dir>0?"next":"prev")}}
 function go(k){if(!k||k==day)return;flush();const dir=k>day?1:-1;day=k;followToday=k==today();$("dmemo").blur();showDay(dir)}
 const step=n=>{const d=parse(day);d.setDate(d.getDate()+n);go(fmt(d))};
@@ -298,8 +317,8 @@ function shown(){return items.filter(i=>(cat=="全部"||i.cat==cat)&&(view=="all
 
 /* storage */
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("techo",1);r.onupgradeneeded=()=>r.result.createObjectStore("s");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-async function local(){const h=await idb();const d=await new Promise((ok,no)=>{const r=h.transaction("s").objectStore("s").get("d");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});items=(d?.items||[]).map(norm);custom=(d?.custom||[]).filter(c=>c!="\u5370\u6ce5");days=d?.days||{};works=d?.works||[];renderWorks();$("dmemo").disabled=false;showDay()}
-async function keep(){const h=await idb();await new Promise((ok,no)=>{const t=h.transaction("s","readwrite");t.objectStore("s").put({items,custom,days,works},"d");t.oncomplete=ok;t.onerror=t.onabort=()=>no(new Error("手機儲存失敗，可能是空間不足"))})}
+async function local(){const h=await idb();const d=await new Promise((ok,no)=>{const r=h.transaction("s").objectStore("s").get("d");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});items=(d?.items||[]).map(norm);custom=(d?.custom||[]).filter(c=>c!="\u5370\u6ce5");days=d?.days||{};draws=d?.draws||{};works=d?.works||[];renderWorks();$("dmemo").disabled=false;showDay()}
+async function keep(){const h=await idb();await new Promise((ok,no)=>{const t=h.transaction("s","readwrite");t.objectStore("s").put({items,custom,days,works,draws},"d");t.oncomplete=ok;t.onerror=t.onabort=()=>no(new Error("手機儲存失敗，可能是空間不足"))})}
 async function put(it){
  if(db){const {id,...d}=it;await db.doc(base+"/"+id).set(d)}
  else{const old=items;items=[...items.filter(i=>i.id!=it.id),it];try{await keep()}catch(e){items=old;throw e}render()}
@@ -379,7 +398,7 @@ $("lucky").onclick=()=>{
   for(const i of pick){const v=variants(i);if(v.length>1){v.forEach((x,n)=>sel.delete(i.id+":"+n));sel.add(i.id+":"+(Math.random()*v.length|0))}}
   $("pop").hidden=true;tab("match");$("matchview").scrollIntoView({block:"start"})};
 };
-$("exp").onclick=async()=>{const name="techo-backup-"+today()+".json",file=new File([JSON.stringify({items,custom,days,works})],name,{type:"application/json"});
+$("exp").onclick=async()=>{const name="techo-backup-"+today()+".json",file=new File([JSON.stringify({items,custom,days,works,draws})],name,{type:"application/json"});
  try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;a.click()}}catch(e){}};
 $("imp").onclick=()=>ready&&$("impf").click();
 $("impf").onchange=async()=>{
@@ -387,6 +406,7 @@ $("impf").onchange=async()=>{
  try{const d=JSON.parse(await f.text());
   for(const r of d.items){if(!r?.name||!/^i[a-z0-9]+$/.test(r.id))continue;const it={id:r.id,at:+r.at||Date.now(),fav:!!r.fav,photo:String(r.photo||"")};FIELDS.forEach(k=>it[k]=String(r[k]??""));if(okImg(r.imprint))it.imprint=r.imprint;if(Array.isArray(r.stamps))it.stamps=r.stamps.filter(x=>okImg(x?.img)).map(x=>({name:String(x.name||"圖樣"),img:x.img}));if(Array.isArray(r.colors))it.colors=r.colors.filter(x=>/^#[0-9a-f]{6}$/i.test(x?.color)).map(x=>({name:String(x.name||""),color:x.color}));await put(norm(it));n++}
   if(d.days){for(const [k,v] of Object.entries(d.days))if(/^\d{4}-\d\d-\d\d$/.test(k))days[k]=String(v);await keep();showDay()}
+  if(d.draws){for(const [k,v] of Object.entries(d.draws))if(/^\d{4}-\d\d-\d\d$/.test(k)&&okDraw(v)&&!draws[k])draws[k]={c:+v.c,m:+v.m};await keep();showDay()}
   if(Array.isArray(d.works)){for(const w of d.works){if(!/^w[a-z0-9]+$/.test(w?.id)||!/^data:image\//.test(w.photo))continue;works=[...works.filter(x=>x.id!=w.id),{id:w.id,photo:String(w.photo),date:String(w.date||""),name:String(w.name||""),memo:String(w.memo||"")}]}await keep();renderWorks()}
   if(Array.isArray(d.custom)){custom=[...new Set([...custom,...d.custom.map(String).filter(c=>c!="\u5370\u6ce5")])];if(db)await db.doc(base+"/_settings").set({custom});else await keep()}
   popup(`<p>匯入了 ${n} 筆收藏 🎉</p>`);render();
