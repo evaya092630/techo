@@ -82,6 +82,20 @@ body.book .add,body.money .add,body.match .add{display:none}
 .tcard svg{display:block;width:100%;height:auto}
 .tcard p{margin:8px 4px 4px;padding:10px 12px;border-radius:14px;background:#f6ecd6;color:#171c45;line-height:1.7}
 .tcard svg *{stroke-linecap:round;stroke-linejoin:round}
+.tcard svg .f{fill:none;stroke:#e8c77a;stroke-width:1}
+.tcard svg .C,.tcard svg .G,.tcard svg .R,.tcard svg .B,.tcard svg .E,.tcard svg .P,.tcard svg .N{stroke:#e8c77a;stroke-width:1.5}
+.tcard svg .C{fill:#f6ecd6}.tcard svg .G{fill:#e8b84e;stroke:#fbe8b4}.tcard svg .R{fill:#c9485f}.tcard svg .B{fill:#4f9fd0}.tcard svg .E{fill:#4a9c80}.tcard svg .P{fill:#6f5bb5}.tcard svg .N{fill:#171c45}
+.tcard svg .n,.tcard svg .c,.tcard svg .r,.tcard svg .g,.tcard svg .b{fill:none;stroke:#e8c77a;stroke-width:1.8}
+.tcard svg .r{stroke:#c9485f;stroke-width:3.5}.tcard svg .g{stroke-width:2.5}.tcard svg .b{stroke:#4f9fd0}
+@keyframes flipn{from{transform:rotateX(-75deg);opacity:.2}}@keyframes flipp{from{transform:rotateX(55deg);opacity:.2}}
+#dnum{font-size:4.6rem;line-height:1.15;color:var(--pinkd)}#dsub{color:var(--sub);font-size:.9rem}
+#dmemo{width:100%;margin-top:8px;border:0;border-bottom:2px dashed var(--line);background:transparent;text-align:center;resize:none}
+#dpick{border:0;background:transparent;color:var(--sub);font-size:.85rem}
+#tarot{display:block;margin:8px auto 0;max-width:100%;line-height:1.5}
+.tcard{width:min(260px,100%);margin:4px auto;padding:8px;border-radius:24px;background:#171c45;box-shadow:0 5px 18px #0004;text-align:center;animation:flip .7s ease-out}
+.tcard svg{display:block;width:100%;height:auto}
+.tcard p{margin:8px 4px 4px;padding:10px 12px;border-radius:14px;background:#f6ecd6;color:#171c45;line-height:1.7}
+.tcard svg *{stroke-linecap:round;stroke-linejoin:round}
 .tcard svg .C,.tcard svg .G,.tcard svg .R,.tcard svg .B,.tcard svg .E,.tcard svg .P,.tcard svg .N{stroke:#f6ecd6;stroke-width:2.6}
 .tcard svg .C{fill:#f6ecd6;stroke:#f5b431}.tcard svg .G{fill:#f5b431}.tcard svg .R{fill:#e0475b}.tcard svg .B{fill:#49b3e6}.tcard svg .E{fill:#4fb286}.tcard svg .P{fill:#7a62c9}.tcard svg .N{fill:#171c45}
 .tcard svg .C~.n{stroke:#c9892a}
@@ -329,7 +343,17 @@ const TART=[
 /*審判 信封與小號角*/`<path class="C" d="M34 92h132v84H34z"/><path class="n" d="M34 92l66 48 66-48M34 176l48-48M166 176l-48-48"/><circle class="R" cx="100" cy="140" r="13"/><path class="G" d="M34 56l86-8q24-6 44-30q16 32 0 62q-20-18-44-18l-86 6z"/><path class="R" d="M62 60h26v26l-13-8-13 8z"/><path class="n" d="M176 24l16-10M182 48h16M176 72l16 10"/>`,
 /*世界 地球與花圈*/`<circle class="B" cx="100" cy="100" r="46"/><path class="E" d="M68 74q22-14 34 2q-4 18-20 16q-2 18-18 12q-6-16 4-30zM108 108q22-8 32 6q-6 22-26 28q-12-14-6-34z"/><path class="n" d="M74 176q-60-26-54-96q6-40 34-58M126 176q60-26 54-96q-6-40-34-58"/>`+[[22,64,-40],[20,96,-10],[28,130,25],[48,158,55],[178,64,40],[180,96,10],[172,130,-25],[152,158,-55],[38,38,-65],[162,38,65]].map(([x,y,r])=>`<ellipse class="G" cx="${x}" cy="${y}" rx="7" ry="14" transform="rotate(${r} ${x} ${y})"/>`).join("")+`<path class="R" d="M100 178l-24-12v24zM100 178l24-12v24z"/>`];
 const STARS=[[26,60],[172,52],[20,132],[180,150],[34,212],[168,222],[54,34],[148,30],[14,94],[186,100],[24,258],[176,266]];
-function cardSvg(c){return `<svg viewBox="0 0 200 300" role="img" aria-label="${TAROT[c][0]}"><filter id="hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3.6"/></filter><rect width="200" height="300" rx="16" fill="#171c45"/><g filter="url(#hand)"><rect class="o" x="8" y="8" width="184" height="284" rx="11"/><path class="o" d="M18 244V100Q18 34 100 34T182 100V244Z"/>${STARS.map(([x,y],i)=>i%3?`<circle cx="${x}" cy="${y}" r="1.8" fill="#f6ecd6"/>`:`<path fill="#f5b431" d="M${x} ${y-7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>`).join("")}<circle class="N o" cx="100" cy="28" r="17"/><g transform="translate(25 70) scale(.75)">${TART[c]}</g><path class="C" d="M30 252h140l-9 13 9 13H30l9-13z"/></g><text x="100" y="33" text-anchor="middle" font-size="14" fill="#f5b431" font-family="Georgia,serif">${ROMAN[c]}</text><text x="100" y="271" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="3" fill="#171c45">${TAROT[c][0]}</text></svg>`}
+function cardSvg(c){const rays=Array.from({length:48},(_,i)=>`<path d="M100 ${i%2?58:50}V${i%2?66:68}" transform="rotate(${i*7.5} 100 142)"/>`).join("");
+const corner=`<path d="M12 34V18q0-6 6-6h16M16 30q0-14 14-14M12 40q8-2 8-10M40 12q-2 8-10 8"/><circle cx="21" cy="21" r="1.8"/>`;
+const dots=STARS.map(([x,y],i)=>i%3?`<circle cx="${x}" cy="${y}" r="${i%2?1:.7}" fill="#f6ecd6"/>`:`<path fill="#e8c77a" d="M${x} ${y-6}q.8 5.2 5 6q-4.2.8-5 6q-.8-5.2-5-6q4.2-.8 5-6z"/>`).join("");
+return `<svg viewBox="0 0 200 300" role="img" aria-label="${TAROT[c][0]}"><rect width="200" height="300" rx="14" fill="#171c45"/>
+<g class="f"><rect x="6" y="6" width="188" height="288" rx="10"/><rect x="10" y="10" width="180" height="280" rx="7" stroke-width=".5"/>${corner}<g transform="matrix(-1 0 0 1 200 0)">${corner}</g><g transform="matrix(1 0 0 -1 0 300)">${corner}</g><g transform="matrix(-1 0 0 -1 200 300)">${corner}</g>
+<path d="M20 238V104Q20 40 100 40T180 104V238Z"/><path stroke-width=".5" d="M24 234V105Q24 44 100 44T176 105V234Z"/><g stroke-width=".5" opacity=".55">${rays}</g><circle cx="100" cy="142" r="68" stroke-width=".5" stroke-dasharray="1 4"/>
+<circle cx="100" cy="28" r="16" fill="#171c45"/><circle cx="100" cy="28" r="13" stroke-width=".5"/><path d="M44 28h34M122 28h34" stroke-width=".5"/>
+<path d="M46 250h108l10 13-10 13H46l-10-13z"/><path stroke-width=".5" d="M48 253h104l8 10-8 10H48l-8-10z"/><path d="M18 263h14M168 263h14" stroke-width=".5"/>
+<path d="M62 283a4 4 0 1 0 0 .1M100 279a4 4 0 1 0 .1 0M138 279a4 4 0 0 1 0 8a2.5 4 0 0 0 0-8" stroke-width=".7"/></g>${dots}
+<g transform="translate(37 80) scale(.63)">${TART[c]}</g>
+<text x="100" y="32.5" text-anchor="middle" font-size="12" fill="#e8c77a" font-family="Georgia,serif">${ROMAN[c]}</text><text x="101.5" y="268" text-anchor="middle" font-size="13" letter-spacing="3" fill="#e8c77a" font-family="'Songti TC','Noto Serif TC',serif">${TAROT[c][0]}</text></svg>`}
 const ROMAN="0 I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX XXI".split(" ");
 const okDraw=v=>!!(v&&TAROT[v.c]&&TAROT[v.c][1][v.m]);
 function paintTarot(){const b=$("tarot"),v=draws[day],has=okDraw(v);b.hidden=!has&&day!=today();b.disabled=$("dmemo").disabled;
